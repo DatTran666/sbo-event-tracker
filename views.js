@@ -20,9 +20,10 @@
   const navButtons = tab => TABS.map(([k, t]) => `<button type="button" data-tab="${k}" ${k === tab ? 'aria-current="page"' : ""}>${icon(ICONS[k])}<span>${t}</span></button>`).join("");
 
   /* `at` phân biệt các ô trùng nguyên liệu, để vẽ lại xong con trỏ vẫn ở đúng ô. */
-  const stepper = (state, id, at) => { const mark = at ? ` data-at="${at}"` : ""; return `<span class="stp">
+  const stepper = (state, id, at) => { const mark = at ? ` data-at="${at}"` : "";
+    const value = at ? L.matTotal(state, at, id) : L.count(state, id); return `<span class="stp">
     <button type="button" data-add="-1" data-id="${id}"${mark} aria-label="Bớt 1 ${L.nameOf(id)}">−</button>
-    <input type="number" inputmode="numeric" min="0" max="${L.MAX_COUNT}" data-count="${id}"${mark} value="${L.count(state, id)}" aria-label="Đang có ${L.nameOf(id)}">
+    <input type="number" inputmode="numeric" min="0" max="${L.MAX_COUNT}" data-count="${id}"${mark} value="${value}" aria-label="Đang có ${L.nameOf(id)}">
     <button type="button" data-add="1" data-id="${id}"${mark} aria-label="Thêm 1 ${L.nameOf(id)}">+</button></span>`; };
 
   const itemRow = (ui, id, sub, ratio, tail) => `<div class="row ${ui.sel === id ? "on" : ""}">
@@ -76,14 +77,14 @@
   }
 
   const inputRow = (state, ui, id) => `<div class="row ${ui.sel === id ? "on" : ""}"><button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b></button>${stepper(state, id)}</div>`;
-  /* Nguyên liệu trong bundle. Holly dùng chung: mọi ô Holly cùng hiện một con số. */
+  /* Nguyên liệu trong bundle. Holly lẻ dùng chung giữa các bundle. */
   /* Đã có bundle thì nguyên liệu của nó coi như đủ, số nhân theo số bundle. */
   function bundleBody(state, ui, id) {
     const made = L.count(state, id);
     return Object.entries(L.RECIPES[id].req).map(([sub, n]) => {
       const have = L.count(state, sub);
       const status = made ? `<span class="ok">${int(n * made)}/${int(n * made)} · Đủ</span>` : have >= n ? `<span class="ok">${have}/${n} · Đủ</span>` : `${have}/${n} · <span class="bad">thiếu ${n - have}</span>`;
-      return `<div class="row sub"><span class="open"><b>${L.nameOf(sub)}</b><small>${status}</small></span>${stepper(state, sub, sub === "holly" ? id : "")}</div>`;
+      return `<div class="row sub"><span class="open"><b>${L.nameOf(sub)}</b><small>${status}</small></span>${stepper(state, sub, id)}</div>`;
     }).join("");
   }
   function bundleRow(state, ui, id) {
@@ -98,7 +99,7 @@
     const bundled = new Set(L.PARTS.flatMap(id => Object.keys(L.RECIPES[id].req)).filter(id => id !== "holly"));
     return `<h1>Nhập số</h1><p class="lead">Gõ số đang có vào từng ô. Trên máy tính, nhấn Enter để sang ô kế tiếp.</p>
       ${group("Nguyên liệu farm", rows(Object.keys(L.MATERIALS).filter(id => !bundled.has(id))))}
-      ${group("Bundle", L.PARTS.map(id => bundleRow(state, ui, id)).join(""), "Bấm tên bundle để nhập nguyên liệu của nó. Số ở dòng bundle là số bundle bạn đang có; nguyên liệu bên dưới tính đủ theo số đó.")}
+      ${group("Bundle", L.PARTS.map(id => bundleRow(state, ui, id)).join(""), "Bấm tên bundle để nhập nguyên liệu của nó. Nhập đủ nguyên liệu thì số bundle tự cộng lên.")}
       ${group("Kiếm đã chế", rows(L.CHAIN))}`;
   };
 

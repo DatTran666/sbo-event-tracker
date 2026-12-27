@@ -67,6 +67,15 @@
     commit(next, `${L.nameOf(id)}: ${value}`);
   }
 
+  /* Ô nằm trong dropdown bundle: nhập đủ bộ thì bundle tự cộng. */
+  function setBundleCount(bundle, id, n) {
+    const next = L.setBundleMat(state, bundle, id, n);
+    const made = L.count(next, bundle);
+    const total = L.matTotal(next, bundle, id);
+    if (made === L.count(state, bundle) && total === L.matTotal(state, bundle, id)) return render();
+    commit(next, made === L.count(state, bundle) ? `${L.nameOf(id)}: ${total}` : `${L.nameOf(bundle)}: ${made}`);
+  }
+
   /* deeper = bấm từ trong trang chi tiết, nên nhớ món hiện tại để quay lại. */
   function open(id, deeper) {
     trail = deeper && id !== sel ? [...trail, sel] : [];
@@ -118,7 +127,9 @@
   }
 
   const ON_CLICK = [
-    ["add", d => setCount(d.id, L.count(state, d.id) + Number(d.add))],
+    ["add", d => d.at
+      ? setBundleCount(d.at, d.id, L.matTotal(state, d.at, d.id) + Number(d.add))
+      : setCount(d.id, L.count(state, d.id) + Number(d.add))],
     ["resetMk", d => {
       const short = L.RECIPES[d.resetMk].short;
       const warning = `Đưa toàn bộ nguyên liệu và món đã chế của ${short} về 0? Nguyên liệu dùng chung (như Frosted Holly) cũng mất ở các Mk khác. Không lấy lại được.`;
@@ -146,9 +157,9 @@
 
   document.addEventListener("change", e => {
     const id = e.target.dataset.count;
-    const value = e.target.value;
+    const value = e.target.value, at = e.target.dataset.at;
     /* Đợi con trỏ sang ô mới rồi mới vẽ lại, nếu không Tab hay bấm ô khác sẽ mất chỗ. */
-    if (id) setTimeout(() => setCount(id, value), 0);
+    if (id) setTimeout(() => (at ? setBundleCount(at, id, value) : setCount(id, value)), 0);
   });
   document.addEventListener("focusin", e => { if (e.target.dataset.count) e.target.select(); });
   $("q").addEventListener("input", hits);
