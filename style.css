@@ -88,7 +88,7 @@ h1{font-size:2rem;line-height:1.12;letter-spacing:-.022em;margin-bottom:14px}
 
 @media(min-width:900px){
   .app{display:grid;grid-template-columns:232px minmax(360px,430px) minmax(0,1fr);padding:12px}
-  .dock,.back{display:none!important}
+  .dock,.back:not(.up){display:none!important}
   .side{display:flex;flex-direction:column;gap:14px;border-radius:20px;padding:20px 12px 14px;margin-right:12px}
   .side b{font-size:1.14rem;padding:0 10px}
   .side b span{display:block;font-size:.84rem;font-weight:500;color:var(--sub)}
@@ -113,4 +113,5 @@ h1{font-size:2rem;line-height:1.12;letter-spacing:-.022em;margin-bottom:14px}
   #detail{padding:22px 16px 30px}
   .quick{grid-template-columns:repeat(3,1fr)}
 }
+.list.own{margin-top:10px}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}

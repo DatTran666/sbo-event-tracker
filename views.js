@@ -85,7 +85,15 @@
 
   const quickButtons = id => `<div class="quick">${[-10, -5, -1, 5, 10, 50].map(n =>
     `<button type="button" data-add="${n}" data-id="${id}">${n > 0 ? "+" : "−"}${Math.abs(n)}</button>`).join("")}</div>`;
-  const ownCard = (state, id) => `<div class="list"><div class="row"><span class="open"><b>Đang có</b></span>${stepper(state, id)}</div></div>${quickButtons(id)}`;
+  const countRow = (state, id, label) => `<div class="row"><span class="open"><b>${label}</b></span>${stepper(state, id)}</div>`;
+  /* Món chế bằng Holly: ô cộng nhanh là Holly, số món đang có nằm ở dòng dưới. */
+  function ownCard(state, id) {
+    if (!L.RECIPES[id]?.req.holly) return `<div class="list">${countRow(state, id, "Đang có")}</div>${quickButtons(id)}`;
+    return `<div class="list">${countRow(state, "holly", `Đang có ${L.nameOf("holly")}`)}</div>${quickButtons("holly")}
+      <div class="list own">${countRow(state, id, `Đã có ${L.nameOf(id)}`)}</div>`;
+  }
+  /* "up" = đang đi sâu từ một món khác, nên nút hiện cả trên máy tính. */
+  const backButton = prev => `<button type="button" class="back glass${prev ? " up" : ""}" data-back>‹ ${prev ? L.nameOf(prev) : "Quay lại"}</button>`;
 
   function ingredientRow(state, ui, id, n) {
     const have = L.count(state, id);
@@ -93,12 +101,12 @@
     return itemRow(ui, id, sub, have / n, stepper(state, id));
   }
 
-  function detailView(state, id) {
+  function detailView(state, id, prev) {
     const ui = { sel: "" };
     const recipe = L.RECIPES[id];
     const uses = L.usedBy(id);
     const lead = recipe ? `Smithing ${recipe.smith}${recipe.sk ? ` · SK ${recipe.sk}` : ""}` : "Nguyên liệu farm";
-    return `<h1>${L.nameOf(id)}</h1><p class="lead">${lead}</p>${ownCard(state, id)}
+    return `${backButton(prev)}<h1>${L.nameOf(id)}</h1><p class="lead">${lead}</p>${ownCard(state, id)}
       ${recipe ? group("Công thức cho 1 món", Object.entries(recipe.req).map(([sub, n]) => ingredientRow(state, ui, sub, n)).join("")) +
         `<button type="button" class="btn p w" data-craft="${id}" ${L.canCraft(state, id) ? "" : "disabled"}>Chế ${recipe.name}</button>` : ""}
       ${uses.length ? group("Dùng để chế", uses.map(r => `<div class="row"><button type="button" class="open" data-open="${r}"><b>${L.nameOf(r)}</b></button><span class="val">×${L.RECIPES[r].req[id]}</span></div>`).join("")) : ""}`;

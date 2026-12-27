@@ -45,3 +45,22 @@ test("the overview lists every material of the goal, including ones already full
   assert.deepStrictEqual(order(html), ["holly", "mold", "winter_charm"]);
   assert.match(rowOf(html, "mold"), /1\/1/);
 });
+
+const firstCard = html => html.slice(0, html.indexOf('class="quick"'));
+
+test("a craftable item's top counter is Frosted Holly, and its own count stays editable", () => {
+  const html = V.detailView(L.fresh(), "mk1");
+
+  assert.match(firstCard(html), /Đang có Frosted Holly/);
+  assert.match(firstCard(html), /data-count="holly"/);
+  assert.match(html, /data-count="mk1"/);
+});
+
+test("a plain material's top counter is itself", () => {
+  assert.match(firstCard(V.detailView(L.fresh(), "mold")), /data-count="mold"/);
+});
+
+test("the back button names the previous item", () => {
+  assert.match(V.detailView(L.fresh(), "mk2", "mk1"), /class="back glass up" data-back>‹ Rimebrand</);
+  assert.match(V.detailView(L.fresh(), "mk2"), /class="back glass" data-back>‹ Quay lại</);
+});

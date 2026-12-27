@@ -13,7 +13,7 @@
   };
 
   let state = L.parseState(read(KEY)) || L.fresh();
-  let tab = "home", sel = state.goal, pushed = false;
+  let tab = "home", sel = state.goal, pushed = false, trail = [];
   let theme = read(THEME_KEY) || "auto";
   let toastTimer;
 
@@ -45,7 +45,7 @@
     $("nav").innerHTML = V.navButtons(tab);
     $("tabs").innerHTML = V.navButtons(tab);
     $("list").innerHTML = V.list[tab](state, { sel, theme });
-    $("detail").innerHTML = `<div><button type="button" class="back glass" data-back>‹ Quay lại</button>${V.detailView(state, sel)}</div>`;
+    $("detail").innerHTML = `<div>${V.detailView(state, sel, trail[trail.length - 1])}</div>`;
     $("app").classList.toggle("push", pushed);
     [$("list").scrollTop, $("detail").scrollTop] = tops;
     if (key) document.querySelector(key)?.focus({ preventScroll: true });
@@ -53,7 +53,7 @@
 
   function commit(next, message) {
     if (next === state) return;
-    if (next.goal !== state.goal) sel = next.goal;
+    if (next.goal !== state.goal) { sel = next.goal; trail = []; }
     state = next;
     write(KEY, JSON.stringify(state));
     render();
@@ -67,10 +67,21 @@
     commit(next, `${L.nameOf(id)}: ${value}`);
   }
 
-  function open(id) {
+  /* deeper = bấm từ trong trang chi tiết, nên nhớ món hiện tại để quay lại. */
+  function open(id, deeper) {
+    trail = deeper && id !== sel ? [...trail, sel] : [];
     sel = id;
     pushed = true;
     $("detail").scrollTop = 0;
+    render();
+  }
+
+  function back() {
+    if (trail.length) {
+      sel = trail[trail.length - 1];
+      trail = trail.slice(0, -1);
+      $("detail").scrollTop = 0;
+    } else pushed = false;
     render();
   }
 
@@ -109,13 +120,13 @@
   const ON_CLICK = [
     ["add", d => setCount(d.id, L.count(state, d.id) + Number(d.add))],
     ["craft", d => commit(L.craft(state, d.craft), `Đã chế ${L.nameOf(d.craft)}`)],
-    ["goal", d => { sel = d.goal; commit(L.setGoal(state, d.goal), `Mục tiêu: ${L.nameOf(d.goal)}`); }],
-    ["open", d => open(d.open)],
+    ["goal", d => { sel = d.goal; trail = []; commit(L.setGoal(state, d.goal), `Mục tiêu: ${L.nameOf(d.goal)}`); }],
+    ["open", (d, el) => open(d.open, $("detail").contains(el))],
     ["hit", d => { showSearch(false); open(d.hit); }],
     ["tab", d => { tab = d.tab; pushed = false; $("list").scrollTop = 0; render(); }],
     ["theme", d => { theme = d.theme; write(THEME_KEY, theme); render(); }],
     ["act", d => ACTIONS[d.act]()],
-    ["back", () => { pushed = false; render(); }],
+    ["back", () => back()],
     ["find", () => showSearch(true)],
     ["close", () => showSearch(false)],
   ];
@@ -124,7 +135,7 @@
     const el = e.target.closest("button, [data-close]");
     if (!el || el.disabled) return;
     const match = ON_CLICK.find(([name]) => el.dataset[name] !== undefined);
-    if (match) match[1](el.dataset);
+    if (match) match[1](el.dataset, el);
   });
 
   document.addEventListener("change", e => {
