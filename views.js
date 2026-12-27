@@ -26,7 +26,12 @@
   const itemRow = (ui, id, sub, ratio, tail) => `<div class="row ${ui.sel === id ? "on" : ""}">
     <button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b><small>${sub}</small>${ratio === null ? "" : bar(ratio)}</button>${tail}</div>`;
 
-  const needText = r => (r.left ? `${int(r.have)}/${int(r.need)} · <span class="bad">thiếu ${int(r.left)}</span>` : `<span class="ok">Đủ</span> · đang có ${int(r.have)}`);
+  /* need = 0 nghĩa là phần này đã nằm trong món đã chế, nên hiện là đủ cả tổng. */
+  function needText(r) {
+    if (r.left) return `${int(r.have)}/${int(r.need)} · <span class="bad">thiếu ${int(r.left)}</span>`;
+    const count = r.need ? `${int(r.have)}/${int(r.need)}` : `${int(r.total)}/${int(r.total)}`;
+    return `<span class="ok">${count} · Đủ</span>${r.need ? "" : " (đã chế vào món)"}`;
+  }
   const matRow = (state, ui, r) => itemRow(ui, r.id, needText(r), r.ratio, stepper(state, r.id));
 
   const craftButton = (state, id) => `<button type="button" class="btn p" data-craft="${id}" ${L.canCraft(state, id) ? "" : "disabled"}>Chế</button>`;
@@ -52,20 +57,24 @@
   const goalPicker = state => `<h2 class="gh">Mục tiêu</h2><div class="seg" style="--n:${L.CHAIN.length}">${L.CHAIN.map(id =>
     `<button type="button" data-goal="${id}" aria-pressed="${state.goal === id}">${L.RECIPES[id].short}</button>`).join("")}</div>`;
 
+  /* 6 loại thiếu nhất. app.js giữ nguyên danh sách này để dòng vừa đủ không biến mất. */
+  const farmIds = state => L.rows(state).filter(r => r.left > 0)
+    .sort((a, b) => a.ratio - b.ratio || b.left - a.left).slice(0, 6).map(r => r.id);
+
   function homeView(state, ui) {
     const ready = [...L.PARTS, ...L.CHAIN].filter(id => L.canCraft(state, id));
-    const missing = L.rows(state).filter(r => r.left > 0).sort((a, b) => a.ratio - b.ratio || b.left - a.left).slice(0, 6);
+    const byId = new Map(L.rows(state).map(r => [r.id, r]));
+    const farm = ui.farm.map(id => byId.get(id)).filter(Boolean);
     return `<h1>Tổng quan</h1>${hero(state)}${goalPicker(state)}
       ${ready.length ? group("Chế được ngay", ready.map(id => recipeRow(state, ui, id)).join("")) : ""}
-      ${missing.length ? group("Thiếu nhiều nhất", missing.map(r => matRow(state, ui, r)).join("")) : ""}`;
+      ${farm.length ? group("Thiếu nhiều nhất", farm.map(r => matRow(state, ui, r)).join("")) : ""}`;
   }
 
   function matsView(state, ui) {
     const all = L.rows(state);
-    const missing = all.filter(r => r.left > 0), done = all.filter(r => !r.left);
+    const missing = all.filter(r => r.left > 0).length;
     return `<h1>Cần farm</h1><p class="lead">Cho ${L.RECIPES[state.goal].name}. Bấm tên để cộng nhanh và xem dùng vào đâu.</p>
-      ${missing.length ? group(`Còn thiếu · ${missing.length}`, missing.map(r => matRow(state, ui, r)).join("")) : ""}
-      ${done.length ? group(`Đã đủ · ${done.length}`, done.map(r => matRow(state, ui, r)).join("")) : ""}`;
+      ${group(missing ? `Còn thiếu ${missing}/${all.length} loại` : "Đã đủ tất cả", all.map(r => matRow(state, ui, r)).join(""))}`;
   }
 
   const craftView = (state, ui) => `<h1>Chế tạo</h1><p class="lead">Bấm Chế thì nguyên liệu tự trừ và món đó tăng 1.</p>
@@ -86,7 +95,7 @@
 
   function ingredientRow(state, ui, id, n) {
     const have = L.count(state, id);
-    const sub = `Cần ${n} · ${have >= n ? '<span class="ok">Đủ</span>' : `<span class="bad">thiếu ${n - have}</span>`}`;
+    const sub = have >= n ? `<span class="ok">${have}/${n} · Đủ</span>` : `${have}/${n} · <span class="bad">thiếu ${n - have}</span>`;
     return itemRow(ui, id, sub, have / n, stepper(state, id));
   }
 
@@ -101,5 +110,5 @@
       ${uses.length ? group("Dùng để chế", uses.map(r => `<div class="row"><button type="button" class="open" data-open="${r}"><b>${L.nameOf(r)}</b></button><span class="val">×${L.RECIPES[r].req[id]}</span></div>`).join("")) : ""}`;
   }
 
-  root.Views = { TABS, ICONS, icon, navButtons, detailView, list: { home: homeView, mats: matsView, craft: craftView, settings: settingsView } };
+  root.Views = { TABS, ICONS, icon, navButtons, detailView, farmIds, list: { home: homeView, mats: matsView, craft: craftView, settings: settingsView } };
 })(this);
