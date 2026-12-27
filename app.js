@@ -145,7 +145,9 @@
 
   document.addEventListener("change", e => {
     const id = e.target.dataset.count;
-    if (id) setCount(id, e.target.value);
+    const value = e.target.value;
+    /* Đợi con trỏ sang ô mới rồi mới vẽ lại, nếu không Tab hay bấm ô khác sẽ mất chỗ. */
+    if (id) setTimeout(() => setCount(id, value), 0);
   });
   document.addEventListener("focusin", e => { if (e.target.dataset.count) e.target.select(); });
   $("q").addEventListener("input", hits);
@@ -156,7 +158,11 @@
     if (command && e.key.toLowerCase() === "k") { e.preventDefault(); return showSearch(true); }
     if (e.key === "Escape") { if (pushed && !$("ov").classList.contains("show")) { pushed = false; render(); } return showSearch(false); }
     if (e.key === "Enter" && e.target.id === "q") return $("hits").querySelector("button")?.click();
-    if (e.key === "Enter" && e.target.dataset.count) return e.target.blur();
+    if (e.key === "Enter" && e.target.dataset.count) {
+      const fields = [...$("list").querySelectorAll("input[data-count]")];
+      const next = tab === "input" ? fields[fields.indexOf(e.target) + 1] : null;
+      return next ? next.focus() : e.target.blur();
+    }
     if (typing) return;
     if (!command && /^[1-4]$/.test(e.key)) { tab = V.TABS[e.key - 1][0]; pushed = false; render(); }
   });

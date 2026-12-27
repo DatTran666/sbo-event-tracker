@@ -76,3 +76,9 @@ test("overview and Mk pages offer to reset that Mk's progress", () => {
   assert.match(V.detailView(L.fresh(), "mk2"), /data-reset-mk="mk2"/);
   assert.doesNotMatch(V.detailView(L.fresh(), "holly"), /data-reset-mk/);
 });
+
+test("the input tab has a number field for every material and crafted item", () => {
+  const html = V.list.input(L.fresh(), { sel: "" });
+  for (const id of [...Object.keys(L.MATERIALS), ...Object.keys(L.RECIPES)]) assert.match(html, new RegExp(`data-count="${id}"`));
+  assert.match(V.navButtons("input"), /data-tab="input" aria-current="page"/);
+});

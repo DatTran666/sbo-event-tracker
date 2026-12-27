@@ -6,12 +6,13 @@
   const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const ICONS = {
     home: "M4 13a8 8 0 1 1 16 0M12 13l4-4M4 17h16",
+    input: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
     mats: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
     craft: "M4 20l9-9M12 4l8 8-3 3-8-8z",
     settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
     search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L21 21",
   };
-  const TABS = [["home", "Tổng quan"], ["mats", "Cần farm"], ["craft", "Chế tạo"], ["settings", "Cài đặt"]];
+  const TABS = [["home", "Tổng quan"], ["input", "Nhập số"], ["mats", "Cần farm"], ["craft", "Chế tạo"], ["settings", "Cài đặt"]];
 
   const int = n => n.toLocaleString("vi-VN");
   const bar = ratio => `<span class="bar ${ratio >= 1 ? "done" : ""}"><i style="width:${Math.min(1, ratio) * 100}%"></i></span>`;
@@ -73,6 +74,14 @@
       ${group(missing ? `Còn thiếu ${missing}/${all.length} loại` : "Đã đủ tất cả", all.map(r => matRow(state, ui, r)).join(""))}`;
   }
 
+  const inputRow = (state, ui, id) => `<div class="row ${ui.sel === id ? "on" : ""}"><button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b></button>${stepper(state, id)}</div>`;
+  const inputView = (state, ui) => {
+    const rows = ids => ids.map(id => inputRow(state, ui, id)).join("");
+    return `<h1>Nhập số</h1><p class="lead">Gõ số đang có vào từng ô. Trên máy tính, nhấn Enter để sang ô kế tiếp.</p>
+      ${group("Nguyên liệu farm", rows(Object.keys(L.MATERIALS)))}
+      ${group("Món đã chế", rows([...L.PARTS, ...L.CHAIN]))}`;
+  };
+
   const craftView = (state, ui) => `<h1>Chế tạo</h1><p class="lead">Bấm Chế thì nguyên liệu tự trừ và món đó tăng 1.</p>
     ${group("Kiếm Rimebrand", L.CHAIN.map(id => recipeRow(state, ui, id)).join(""))}
     ${group("Món phụ", L.PARTS.map(id => recipeRow(state, ui, id)).join(""))}`;
@@ -115,5 +124,5 @@
       ${uses.length ? group("Dùng để chế", uses.map(r => `<div class="row"><button type="button" class="open" data-open="${r}"><b>${L.nameOf(r)}</b></button><span class="val">×${L.RECIPES[r].req[id]}</span></div>`).join("")) : ""}`;
   }
 
-  root.Views = { TABS, ICONS, icon, navButtons, detailView, list: { home: homeView, mats: matsView, craft: craftView, settings: settingsView } };
+  root.Views = { TABS, ICONS, icon, navButtons, detailView, list: { home: homeView, input: inputView, mats: matsView, craft: craftView, settings: settingsView } };
 })(this);
