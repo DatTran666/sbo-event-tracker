@@ -75,25 +75,11 @@ test("resetProgress clears everything in that Mk's tree and nothing else", () =>
   assert.strictEqual(before.have.holly, 50);
 });
 
-test("bundle materials: filling a full set adds a bundle and keeps the shown numbers", () => {
-  let s = L.fresh();
-  s = L.setBundleMat(s, "coffin_steel", "holly", 80);
-  s = L.setBundleMat(s, "coffin_steel", "mimic_tooth", 2);
-  assert.strictEqual(L.count(s, "coffin_steel"), 0);
-  s = L.setBundleMat(s, "coffin_steel", "coffin_lock", 2);
-  assert.strictEqual(L.count(s, "coffin_steel"), 2);
-  assert.strictEqual(L.count(s, "holly"), 0);
-  assert.strictEqual(L.matTotal(s, "coffin_steel", "holly"), 80);
-  assert.strictEqual(L.matTotal(s, "coffin_steel", "coffin_lock"), 2);
-});
-
-test("bundle materials: lowering a number takes a bundle apart without losing the rest", () => {
-  const before = { goal: "mk5", have: { coffin_steel: 2 } };
-  const after = L.setBundleMat(before, "coffin_steel", "coffin_lock", 1);
-  assert.strictEqual(L.count(after, "coffin_steel"), 1);
-  assert.strictEqual(L.count(after, "coffin_lock"), 0);
-  assert.strictEqual(L.count(after, "holly"), 40);
-  assert.strictEqual(L.count(after, "mimic_tooth"), 1);
-  assert.strictEqual(before.have.coffin_steel, 2);
-  assert.strictEqual(L.setBundleMat(before, "mk1", "holly", 5), before);
+test("craftAll makes as many as the materials allow and subtracts them", () => {
+  const before = { goal: "mk5", have: { holly: 100, mimic_tooth: 2, coffin_lock: 3 } };
+  assert.strictEqual(L.craftable(before, "coffin_steel"), 2);
+  const after = L.craftAll(before, "coffin_steel");
+  assert.deepStrictEqual(after.have, { holly: 20, mimic_tooth: 0, coffin_lock: 1, coffin_steel: 2 });
+  assert.strictEqual(before.have.holly, 100);
+  assert.strictEqual(L.craftAll(after, "coffin_steel"), after);
 });

@@ -97,18 +97,10 @@
     return { ...state, have: Object.fromEntries(Object.entries(state.have).filter(([id]) => !gone.has(id))) };
   }
 
-  /* Số hiện trong dropdown bundle = phần đã nằm trong các bundle + phần còn lẻ. */
-  const matTotal = (state, bundle, mat) => count(state, bundle) * RECIPES[bundle].req[mat] + count(state, mat);
-
-  /* Đặt lại con số đó: đủ bộ thì thành thêm bundle, hụt thì tách bundle ra, phần dư giữ ở dạng lẻ. */
-  function setBundleMat(state, bundle, mat, value) {
-    if (!PARTS.includes(bundle) || !has(RECIPES[bundle].req, mat)) return state;
-    const totals = Object.entries(RECIPES[bundle].req)
-      .map(([id, n]) => [id, n, id === mat ? clamp(value) : matTotal(state, bundle, id)]);
-    const made = clamp(Math.min(...totals.map(([, n, total]) => Math.floor(total / n))));
-    const loose = Object.fromEntries(totals.map(([id, n, total]) => [id, clamp(total - made * n)]));
-    return { ...state, have: { ...state.have, ...loose, [bundle]: made } };
-  }
+  /* Chế được bao nhiêu món với số đang có, và chế hết chừng đó. */
+  const craftable = (state, id) =>
+    has(RECIPES, id) ? Math.min(...Object.entries(RECIPES[id].req).map(([sub, n]) => Math.floor(count(state, sub) / n))) : 0;
+  const craftAll = (state, id) => Array.from({ length: craftable(state, id) }).reduce(s => craft(s, id), state);
 
   const usedBy = id => Object.keys(RECIPES).filter(r => has(RECIPES[r].req, id));
 
@@ -128,7 +120,7 @@
   }
 
   const api = { MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, nameOf, fresh, count, setHave, setGoal,
-    rawNeed, rows, progress, canCraft, craft, resetProgress, matTotal, setBundleMat, usedBy, parseState, encode, decode };
+    rawNeed, rows, progress, canCraft, craft, resetProgress, craftable, craftAll, usedBy, parseState, encode, decode };
   if (typeof module !== "undefined") module.exports = api;
   else root.Logic = api;
 })(this);

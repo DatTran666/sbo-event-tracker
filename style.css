@@ -119,4 +119,5 @@ h1{font-size:2rem;line-height:1.12;letter-spacing:-.022em;margin-bottom:14px}
 .row.sub{padding-left:32px;background:var(--fill)}
 .row.sub .stp{background:var(--card)}
 .row.sub .stp input{background:var(--fill)}
+.btn.craft{width:100%}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
