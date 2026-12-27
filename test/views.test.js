@@ -116,3 +116,13 @@ test("settings offers a password box while viewing and a lock button while editi
   assert.match(V.list.settings(L.fresh(), ui({ board: { editing: false } })), /type="password"/);
   assert.match(V.list.settings(L.fresh(), ui({ board: { editing: true } })), /data-act="lock"/);
 });
+
+test("materials show where they drop, on every screen that lists them", () => {
+  const about = V.list.input(L.fresh(), { sel: "", opened: ["coffin_steel"] });
+
+  assert.match(rowOf(about, "mold"), /Boss Renegade Saint Nick \(phải last hit\)<\/small>/);
+  assert.match(about, /Coffin Lock<\/b><small class="src">Boss Casket Mimic<\/small>/);
+  assert.match(rowOf(about, "smugglers_ingot"), /Wiki chưa ghi nguồn rơi/);
+  assert.match(rowOf(V.detailView(L.fresh(), "mk1"), "mold"), /Boss Renegade Saint Nick/);
+  assert.match(V.detailView(L.fresh(), "rime_bone"), /class="lead">Rơi từ: Rime Skeleton</);
+});

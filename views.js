@@ -25,8 +25,11 @@
   const rowClass = (state, ui, id) => `row${ui.sel === id ? " on" : ""}${L.fullItems(state).has(id) ? " full" : ""}`;
   const goalName = goal => `${L.GOAL_COUNT} cây ${L.RECIPES[goal].name}`;
 
+  /* Dòng nguồn rơi, chỉ có ở nguyên liệu farm (món craft thì không). */
+  const source = id => L.MATERIALS[id] ? `<small class="src">${L.sourceOf(id) || "Wiki chưa ghi nguồn rơi"}</small>` : "";
+
   const itemRow = (state, ui, id, sub, ratio, tail) => `<div class="${rowClass(state, ui, id)}">
-    <button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b><small>${sub}</small>${ratio === null ? "" : bar(ratio)}</button>${tail}</div>`;
+    <button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b>${source(id)}<small>${sub}</small>${ratio === null ? "" : bar(ratio)}</button>${tail}</div>`;
 
   function hero(state) {
     const p = L.progress(state), len = 2 * Math.PI * 47;
@@ -42,7 +45,7 @@
 
   const resetButton = id => `<button type="button" class="btn d w" data-reset-mk="${id}">Reset tiến độ ${L.RECIPES[id].short}</button>`;
 
-  const inputRow = (state, ui, id) => `<div class="${rowClass(state, ui, id)}"><button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b></button>${stepper(state, id)}</div>`;
+  const inputRow = (state, ui, id) => `<div class="${rowClass(state, ui, id)}"><button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b>${source(id)}</button>${stepper(state, id)}</div>`;
   /* Nguyên liệu trong bundle. Holly lẻ dùng chung giữa các bundle. */
   /* Một dòng coi như đủ nếu đủ cho 1 món nữa, hoặc đã nằm trong bundle và chưa nhặt thêm. */
   const isCovered = (state, id, sub, n) => L.count(state, sub) >= n || (L.count(state, id) > 0 && !L.count(state, sub));
@@ -52,7 +55,7 @@
       const have = L.count(state, sub);
       const status = made && !have ? `<span class="ok">${int(n * made)}/${int(n * made)} · Đủ</span>`
         : have >= n ? `<span class="ok">${have}/${n} · Đủ</span>` : `${have}/${n} · <span class="bad">thiếu ${n - have}</span>`;
-      return `<div class="${rowClass(state, ui, sub)} sub"><span class="open"><b>${L.nameOf(sub)}</b><small>${status}</small></span>${stepper(state, sub, id)}</div>`;
+      return `<div class="${rowClass(state, ui, sub)} sub"><span class="open"><b>${L.nameOf(sub)}</b>${source(sub)}<small>${status}</small></span>${stepper(state, sub, id)}</div>`;
     }).join("");
     return `${rows}<div class="row sub"><button type="button" class="btn p craft" data-craft-all="${id}" ${ready ? "" : "disabled"}>Craft ${ready > 1 ? `${int(ready)} ` : ""}${L.nameOf(id)}</button></div>`;
   }
@@ -108,7 +111,7 @@
     const ui = { sel: "" };
     const recipe = L.RECIPES[id];
     const uses = L.usedBy(id);
-    const lead = recipe ? `Smithing ${recipe.smith}${recipe.sk ? ` · SK ${recipe.sk}` : ""}` : "Nguyên liệu farm";
+    const lead = recipe ? `Smithing ${recipe.smith}${recipe.sk ? ` · SK ${recipe.sk}` : ""}` : `Rơi từ: ${L.sourceOf(id) || "wiki chưa ghi"}`;
     return `${backButton(prev)}<h1>${L.nameOf(id)}</h1><p class="lead">${lead}</p>${ownCard(state, id)}
       ${recipe ? group("Công thức cho 1 món", Object.entries(recipe.req).map(([sub, n]) => ingredientRow(state, ui, sub, n)).join("")) +
         `<button type="button" class="btn p w" data-craft="${id}" ${L.canCraft(state, id) ? "" : "disabled"}>Craft ${recipe.name}</button>` : ""}

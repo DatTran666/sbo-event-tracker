@@ -18,6 +18,27 @@
     mimic_tooth: "Casket Mimic Tooth", coffin_lock: "Coffin Lock",
   };
 
+  /* Nguồn rơi theo wiki SBO:R, trang Christmas Event (bestiary 2026). */
+  const DROPS = {
+    "Mọi quái ở Event Floor": ["holly"],
+    "Snow Hare": ["hare_pelt", "hare_foot"],
+    "Snowling": ["coal_button", "snowling_heart"],
+    "Mere Penguin": ["penguin_feather", "gizzard_stone"],
+    "Root Brute": ["rootwood", "heartwood"],
+    "Glowcap": ["glowcap", "glowing_cap"],
+    "Root Hound": ["hound_fang", "thorn_collar"],
+    "Bell Hermit": ["bell_bronze", "hermit_claw"],
+    "Minotaur": ["minotaur_hide", "minotaur_horn"],
+    "Toy Guard": ["guard_splinter", "halberd_head"],
+    "Toy Drummer": ["drum_cord", "drum_mallet"],
+    "Drum Major": ["braid", "mace"],
+    "Rime Skeleton": ["rime_bone", "rime_skull"],
+    "Boss Casket Mimic": ["mimic_tooth", "coffin_lock"],
+    "Boss Renegade Saint Nick": ["coat_button", "axe_bell"],
+    "Boss Renegade Saint Nick (phải last hit)": ["mold"],
+  };
+  const sourceOf = id => Object.keys(DROPS).find(mob => DROPS[mob].includes(id)) || "";
+
   const RECIPES = {
     mk1: { name: "Rimebrand", short: "Mk I", smith: 1, sk: 89, req: { holly: 120, mold: 1, winter_charm: 1 } },
     mk2: { name: "Rimebrand Mk II", short: "Mk II", smith: 15, sk: 177, req: { mk1: 1, holly: 140, smugglers_ingot: 1 } },
@@ -141,7 +162,7 @@
     try { return parseState(atob(String(code).replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; }
   }
 
-  const api = { MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, FINAL, GOAL_COUNT, ownedToward, fullItems, nameOf, fresh, count, setHave, setGoal,
+  const api = { MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, FINAL, GOAL_COUNT, ownedToward, sourceOf, fullItems, nameOf, fresh, count, setHave, setGoal,
     rawNeed, rows, progress, canCraft, craft, resetProgress, craftable, craftAll, usedBy, parseState, encode, decode };
   if (typeof module !== "undefined") module.exports = api;
   else root.Logic = api;

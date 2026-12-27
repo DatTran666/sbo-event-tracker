@@ -112,3 +112,12 @@ test("a sword already upgraded still counts toward the lower Mk goal", () => {
   assert.strictEqual(L.progress(split).percent, 100);
   assert.strictEqual(L.ownedToward({ goal: "mk3", have: { mk2: 4, mk4: 1 } }), 1);
 });
+
+test("every farm material names its mob, except the one the wiki does not list", () => {
+  const unknown = Object.keys(L.MATERIALS).filter(id => !L.sourceOf(id));
+
+  assert.deepStrictEqual(unknown, ["smugglers_ingot"]);
+  assert.strictEqual(L.sourceOf("hare_foot"), "Snow Hare");
+  assert.strictEqual(L.sourceOf("mold"), "Boss Renegade Saint Nick (phải last hit)");
+  assert.strictEqual(L.sourceOf("mk1"), "");
+});
