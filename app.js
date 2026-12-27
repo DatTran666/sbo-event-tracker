@@ -13,7 +13,7 @@
   };
 
   let state = L.parseState(read(KEY)) || L.fresh();
-  let tab = "home", sel = "mk5", pushed = false;
+  let tab = "home", sel = state.goal, pushed = false;
   let theme = read(THEME_KEY) || "auto";
   let toastTimer;
 
@@ -53,6 +53,7 @@
 
   function commit(next, message) {
     if (next === state) return;
+    if (next.goal !== state.goal) sel = next.goal;
     state = next;
     write(KEY, JSON.stringify(state));
     render();
@@ -108,7 +109,7 @@
   const ON_CLICK = [
     ["add", d => setCount(d.id, L.count(state, d.id) + Number(d.add))],
     ["craft", d => commit(L.craft(state, d.craft), `Đã chế ${L.nameOf(d.craft)}`)],
-    ["goal", d => commit(L.setGoal(state, d.goal), `Mục tiêu: ${L.nameOf(d.goal)}`)],
+    ["goal", d => { sel = d.goal; commit(L.setGoal(state, d.goal), `Mục tiêu: ${L.nameOf(d.goal)}`); }],
     ["open", d => open(d.open)],
     ["hit", d => { showSearch(false); open(d.hit); }],
     ["tab", d => { tab = d.tab; pushed = false; $("list").scrollTop = 0; render(); }],
