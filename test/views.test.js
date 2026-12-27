@@ -11,39 +11,25 @@ const V = context.Views;
 
 const ui = extra => ({ sel: "", theme: "auto", ...extra });
 const rowOf = (html, id) => html.split('<div class="row').find(part => part.includes(`data-open="${id}"`));
-const order = html => [...html.matchAll(/data-open="(\w+)"/g)].map(m => m[1]);
 
-test("a completed material shows 1/1 with a green bar", () => {
-  const state = L.setHave(L.setGoal(L.fresh(), "mk1"), "gizzard_stone", 1);
+test("a recipe shows a completed material as 1/1 with a green bar", () => {
+  const row = rowOf(V.detailView(L.setHave(L.fresh(), "mold", 1), "mk1"), "mold");
 
-  for (const tab of ["home", "mats"]) {
-    const row = rowOf(V.list[tab](state, ui()), "gizzard_stone");
-    assert.ok(row, `${tab} still lists the row`);
-    assert.match(row, /1\/1/);
-    assert.match(row, /class="bar done"/);
-  }
+  assert.match(row, /1\/1/);
+  assert.match(row, /class="bar done"/);
 });
 
-test("completing a material does not move rows", () => {
-  const before = order(V.list.mats(L.fresh(), ui()));
-  const after = order(V.list.mats(L.setHave(L.fresh(), "mold", 3), ui()));
+test("the sidebar has only About and Setting", () => {
+  const nav = V.navButtons("input");
 
-  assert.deepStrictEqual(after, before);
+  assert.deepStrictEqual([...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]), ["About", "Setting"]);
 });
 
-test("a material already used in a crafted item counts as full", () => {
-  const state = L.setHave(L.setGoal(L.fresh(), "mk1"), "mk1", 1);
+test("About shows the progress ring and the goal picker", () => {
+  const html = V.list.input(L.fresh(), { sel: "", opened: [] });
 
-  assert.match(rowOf(V.list.mats(state, ui()), "gizzard_stone"), /1\/1/);
-});
-
-test("the overview lists every material of the goal, including ones already full", () => {
-  const state = L.setHave(L.setGoal(L.fresh(), "mk1"), "mold", 1);
-
-  const html = V.list.home(state, ui());
-
-  assert.deepStrictEqual(order(html), ["holly", "mold", "hare_pelt", "coal_button", "penguin_feather", "hare_foot", "snowling_heart", "gizzard_stone"]);
-  assert.match(rowOf(html, "mold"), /1\/1/);
+  assert.match(html, /<h1>About<\/h1><div class="hero"><span class="ring">/);
+  assert.match(html, /data-goal="mk5"/);
 });
 
 const firstCard = html => html.slice(0, html.indexOf('class="quick"'));
@@ -71,8 +57,8 @@ test("quick buttons include -50 and no per-material reset", () => {
   assert.doesNotMatch(html, /data-zero/);
 });
 
-test("overview and Mk pages offer to reset that Mk's progress", () => {
-  assert.match(V.list.home(L.fresh(), { sel: "" }), /data-reset-mk="mk5">Reset tiến độ Mk V</);
+test("Mk pages offer to reset that Mk's progress", () => {
+  assert.match(V.detailView(L.fresh(), "mk5"), /data-reset-mk="mk5">Reset tiến độ Mk V</);
   assert.match(V.detailView(L.fresh(), "mk2"), /data-reset-mk="mk2"/);
   assert.doesNotMatch(V.detailView(L.fresh(), "holly"), /data-reset-mk/);
 });
@@ -120,8 +106,8 @@ test("rows that are enough for all 6 Mk V are marked, and no screen says Che", (
   const state = L.setHave(L.fresh(), "smugglers_ingot", 6);
   const html = V.list.input(state, { sel: "", opened: [] });
   assert.match(html, /class="row full"><button type="button" class="open" data-open="smugglers_ingot"/);
-  assert.match(V.list.home(state, { sel: "" }), /6 cây Rimebrand Mk V/);
-  const all = V.list.craft(state, { sel: "" }) + html + V.detailView(state, "mk5") + V.navButtons("craft");
+  assert.match(html, /6 cây Rimebrand Mk V/);
+  const all = html + V.detailView(state, "mk5") + V.navButtons("input");
   assert.doesNotMatch(all, /[Cc]hế/);
 });
 

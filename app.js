@@ -14,7 +14,7 @@
   };
 
   let state = L.parseState(read(KEY)) || L.fresh();
-  let tab = "home", sel = state.goal, pushed = false, trail = [], opened = [];
+  let tab = "input", sel = state.goal, pushed = false, trail = [], opened = [];
   let theme = read(THEME_KEY) || "auto";
   let toastTimer;
 
@@ -49,7 +49,7 @@
   function publish(next) {
     const changes = shared ? window.Sync.diff(state.have, next.have) : {};
     if (!Object.keys(changes).length) return true;
-    if (!sync.signedIn()) { toast("Bạn đang chỉ xem. Vào Cài đặt nhập mật khẩu để sửa"); return false; }
+    if (!sync.signedIn()) { toast("Bạn đang chỉ xem. Vào Setting nhập mật khẩu để sửa"); return false; }
     if (seeded === undefined) { toast("Đang tải bảng chung, thử lại sau giây lát"); sync.refresh(); return false; }
     sync.push(seeded ? changes : next.have);
     seeded = true;
@@ -224,7 +224,7 @@
       return next ? next.focus() : e.target.blur();
     }
     if (typing) return;
-    if (!command && /^[1-4]$/.test(e.key)) { tab = V.TABS[e.key - 1][0]; pushed = false; render(); }
+    if (!command && /^[12]$/.test(e.key)) { tab = V.TABS[e.key - 1][0]; pushed = false; render(); }
   });
 
   /* Mở link chuyển máy: hỏi trước khi ghi đè số liệu đang có. */
