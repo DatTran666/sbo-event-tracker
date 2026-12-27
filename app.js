@@ -119,6 +119,7 @@
 
   const ON_CLICK = [
     ["add", d => setCount(d.id, L.count(state, d.id) + Number(d.add))],
+    ["zero", d => { if (L.count(state, d.zero) && window.confirm(`Đưa ${L.nameOf(d.zero)} về 0? Không lấy lại được.`)) setCount(d.zero, 0); }],
     ["craft", d => commit(L.craft(state, d.craft), `Đã chế ${L.nameOf(d.craft)}`)],
     ["goal", d => { sel = d.goal; trail = []; commit(L.setGoal(state, d.goal), `Mục tiêu: ${L.nameOf(d.goal)}`); }],
     ["open", (d, el) => open(d.open, $("detail").contains(el))],

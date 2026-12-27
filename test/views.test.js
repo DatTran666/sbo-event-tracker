@@ -64,3 +64,9 @@ test("the back button names the previous item", () => {
   assert.match(V.detailView(L.fresh(), "mk2", "mk1"), /class="back glass up" data-back>‹ Rimebrand</);
   assert.match(V.detailView(L.fresh(), "mk2"), /class="back glass" data-back>‹ Quay lại</);
 });
+
+test("quick buttons include -50 and a reset for the same material", () => {
+  const html = V.detailView(L.fresh(), "mk1");
+  assert.match(html, /data-add="-50" data-id="holly"/);
+  assert.match(html, /data-zero="holly">Reset</);
+});

@@ -83,8 +83,8 @@
     ${group("Sao lưu", actionRow("export", "Chép dữ liệu") + actionRow("import", "Nhập dữ liệu"))}
     ${group("", actionRow("reset", "Xoá toàn bộ số liệu", "bad"), "Đã xoá thì không lấy lại được. Nên chép dữ liệu trước.")}`;
 
-  const quickButtons = id => `<div class="quick">${[-10, -5, -1, 5, 10, 50].map(n =>
-    `<button type="button" data-add="${n}" data-id="${id}">${n > 0 ? "+" : "−"}${Math.abs(n)}</button>`).join("")}</div>`;
+  const quickButtons = id => `<div class="quick">${[-50, -10, -5, -1, 5, 10, 50].map(n =>
+    `<button type="button" data-add="${n}" data-id="${id}">${n > 0 ? "+" : "−"}${Math.abs(n)}</button>`).join("")}<button type="button" class="zero" data-zero="${id}">Reset</button></div>`;
   const countRow = (state, id, label) => `<div class="row"><span class="open"><b>${label}</b></span>${stepper(state, id)}</div>`;
   /* Món chế bằng Holly: ô cộng nhanh là Holly, số món đang có nằm ở dòng dưới. */
   function ownCard(state, id) {
