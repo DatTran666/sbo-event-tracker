@@ -2,29 +2,27 @@
 (function () {
   "use strict";
   const L = window.Logic, V = window.Views;
-  const KEY = "sbo-event-tracker-v1", THEME_KEY = "sbo-event-tracker-theme", UNDO_LIMIT = 40;
+  const KEY = "sbo-event-tracker-v1", THEME_KEY = "sbo-event-tracker-theme";
   const $ = id => document.getElementById(id);
   const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 
   const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
   const write = (key, value) => {
     try { localStorage.setItem(key, value); }
-    catch (e) { toast("Trình duyệt không cho lưu, tải lại trang sẽ mất số liệu", false); }
+    catch (e) { toast("Trình duyệt không cho lưu, tải lại trang sẽ mất số liệu"); }
   };
 
   let state = L.parseState(read(KEY)) || L.fresh();
-  let history = [];
   let tab = "home", sel = "mk5", pushed = false;
   let theme = read(THEME_KEY) || "auto";
   let toastTimer;
   let farm = V.farmIds(state);
 
-  function toast(message, canUndo) {
-    $("toastMsg").textContent = message;
-    $("toastUndo").hidden = !canUndo;
+  function toast(message) {
+    $("toast").textContent = message;
     $("toast").classList.add("on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $("toast").classList.remove("on"), canUndo ? 4000 : 2500);
+    toastTimer = setTimeout(() => $("toast").classList.remove("on"), 2500);
   }
 
   function applyTheme() {
@@ -56,24 +54,12 @@
 
   function commit(next, message) {
     if (next === state) return;
-    history = [...history.slice(1 - UNDO_LIMIT), state];
     const goalChanged = next.goal !== state.goal;
     state = next;
     if (goalChanged) farm = V.farmIds(state);
     write(KEY, JSON.stringify(state));
     render();
-    toast(message, true);
-  }
-
-  function undo() {
-    if (!history.length) return toast("Không còn gì để hoàn tác", false);
-    const previous = history[history.length - 1];
-    if (previous.goal !== state.goal) farm = V.farmIds(previous);
-    state = previous;
-    history = history.slice(0, -1);
-    write(KEY, JSON.stringify(state));
-    render();
-    toast("Đã hoàn tác", false);
+    toast(message);
   }
 
   function setCount(id, n) {
@@ -91,20 +77,20 @@
   }
 
   async function copy(text, done) {
-    try { await navigator.clipboard.writeText(text); toast(done, false); }
+    try { await navigator.clipboard.writeText(text); toast(done); }
     catch (e) { window.prompt("Hãy copy thủ công:", text); }
   }
 
   function replaceState(next, message) {
-    if (!next) return toast("Dữ liệu không hợp lệ", false);
+    if (!next) return toast("Dữ liệu không hợp lệ");
     commit(next, message);
   }
 
   const ACTIONS = {
     link: () => copy(`${location.origin}${location.pathname}#data=${L.encode(state)}`, "Đã chép link"),
     export: () => copy(JSON.stringify(state), "Đã chép dữ liệu"),
-    import: () => { const text = window.prompt("Dán dữ liệu đã chép:"); if (text) replaceState(L.parseState(text), "Đã nhập dữ liệu"); },
-    reset: () => { if (window.confirm("Xoá toàn bộ số liệu đã nhập?")) commit(L.fresh(), "Đã xoá số liệu"); },
+    import: () => { const text = window.prompt("Dán dữ liệu đã chép:"); if (text && window.confirm("Thay số liệu trên máy này? Không lấy lại được số cũ.")) replaceState(L.parseState(text), "Đã nhập dữ liệu"); },
+    reset: () => { if (window.confirm("Xoá toàn bộ số liệu đã nhập? Không lấy lại được.")) commit(L.fresh(), "Đã xoá số liệu"); },
   };
 
   /* ---------- tìm nhanh ---------- */
@@ -134,7 +120,6 @@
     ["back", () => { pushed = false; render(); }],
     ["find", () => showSearch(true)],
     ["close", () => showSearch(false)],
-    ["undo", () => undo()],
   ];
 
   document.addEventListener("click", e => {
@@ -159,7 +144,6 @@
     if (e.key === "Enter" && e.target.id === "q") return $("hits").querySelector("button")?.click();
     if (e.key === "Enter" && e.target.dataset.count) return e.target.blur();
     if (typing) return;
-    if (command && e.key.toLowerCase() === "z") { e.preventDefault(); return undo(); }
     if (!command && /^[1-4]$/.test(e.key)) { tab = V.TABS[e.key - 1][0]; farm = V.farmIds(state); pushed = false; render(); }
   });
 

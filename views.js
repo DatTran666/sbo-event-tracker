@@ -87,7 +87,7 @@
       `<button type="button" data-theme="${k}" aria-pressed="${ui.theme === k}">${t}</button>`).join("")}</div>
     ${group("Chuyển sang máy khác", actionRow("link", "Chép link chuyển số liệu"), "Mở link đó trên máy kia để lấy số liệu hiện tại. Hai máy không tự đồng bộ với nhau.")}
     ${group("Sao lưu", actionRow("export", "Chép dữ liệu") + actionRow("import", "Nhập dữ liệu"))}
-    ${group("", actionRow("reset", "Xoá toàn bộ số liệu", "bad"), "Xoá nhầm thì bấm Hoàn tác.")}`;
+    ${group("", actionRow("reset", "Xoá toàn bộ số liệu", "bad"), "Đã xoá thì không lấy lại được. Nên chép dữ liệu trước.")}`;
 
   const quickButtons = id => `<div class="quick">${[-10, -5, -1, 5, 10, 50].map(n =>
     `<button type="button" data-add="${n}" data-id="${id}">${n > 0 ? "+" : "−"}${Math.abs(n)}</button>`).join("")}</div>`;
