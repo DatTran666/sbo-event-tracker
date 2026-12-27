@@ -5,7 +5,9 @@
   const MAX_COUNT = 99999;
 
   const MATERIALS = {
-    holly: "Frosted Holly", mold: "Hearthcast Sword Mold", winter_charm: "Winter Charm",
+    holly: "Frosted Holly", mold: "Hearthcast Sword Mold", 
+    hare_pelt: "Snow Hare Pelt", coal_button: "Coal Button", penguin_feather: "Mere Penguin Feather",
+    hare_foot: "Snow Hare Foot", snowling_heart: "Snowling Heart", gizzard_stone: "Warm Gizzard Stone",
     smugglers_ingot: "Smugglers Ingot", coat_button: "Saint Nick Coat Button", axe_bell: "Saint Nick Axe Bell",
     rootwood: "Rootwood Chunk", glowcap: "Glowcap Spores", hound_fang: "Root Hound Fang",
     heartwood: "Frostbitten Heartwood", glowing_cap: "Glowing Cap", thorn_collar: "Thorn Collar",
@@ -22,6 +24,7 @@
     mk3: { name: "Rimebrand Mk III", short: "Mk III", smith: 30, sk: 262, req: { mk2: 1, holly: 160, mold: 1, rootdeep: 1, coat_button: 1 } },
     mk4: { name: "Rimebrand Mk IV", short: "Mk IV", smith: 45, sk: 348, req: { mk3: 1, holly: 180, horn: 1, toy: 1, coat_button: 1 } },
     mk5: { name: "Rimebrand Mk V", short: "Mk V", smith: 60, sk: 436, req: { mk4: 1, holly: 350, mold: 1, coffin_steel: 2, rime_powder: 2, axe_bell: 2 } },
+    winter_charm: { name: "Winter Charm", smith: 1, req: { holly: 20, hare_pelt: 2, coal_button: 2, penguin_feather: 2, hare_foot: 1, snowling_heart: 1, gizzard_stone: 1 } },
     rootdeep: { name: "Rootdeep Grip", smith: 25, req: { holly: 30, rootwood: 2, glowcap: 2, hound_fang: 2, heartwood: 1, glowing_cap: 1, thorn_collar: 1 } },
     horn: { name: "Horn Handguard", smith: 40, req: { holly: 30, bell_bronze: 2, minotaur_hide: 2, hermit_claw: 1, minotaur_horn: 1 } },
     toy: { name: "Toymaker Fittings", smith: 40, req: { holly: 30, guard_splinter: 2, drum_cord: 2, braid: 2, halberd_head: 1, drum_mallet: 1, mace: 1 } },
@@ -30,7 +33,7 @@
   };
 
   const CHAIN = ["mk1", "mk2", "mk3", "mk4", "mk5"];
-  const PARTS = ["rootdeep", "horn", "toy", "rime_powder", "coffin_steel"];
+  const PARTS = ["winter_charm", "rootdeep", "horn", "toy", "rime_powder", "coffin_steel"];
 
   /* Đích cuối của event là 6 cây Mk V; các Mk thấp hơn chỉ là chặng, tính 1 cây. */
   const FINAL = "mk5", FINAL_COUNT = 6;

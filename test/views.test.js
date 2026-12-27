@@ -14,10 +14,10 @@ const rowOf = (html, id) => html.split('<div class="row').find(part => part.incl
 const order = html => [...html.matchAll(/data-open="(\w+)"/g)].map(m => m[1]);
 
 test("a completed material shows 1/1 with a green bar", () => {
-  const state = L.setHave(L.setGoal(L.fresh(), "mk1"), "winter_charm", 1);
+  const state = L.setHave(L.setGoal(L.fresh(), "mk1"), "gizzard_stone", 1);
 
   for (const tab of ["home", "mats"]) {
-    const row = rowOf(V.list[tab](state, ui()), "winter_charm");
+    const row = rowOf(V.list[tab](state, ui()), "gizzard_stone");
     assert.ok(row, `${tab} still lists the row`);
     assert.match(row, /1\/1/);
     assert.match(row, /class="bar done"/);
@@ -34,7 +34,7 @@ test("completing a material does not move rows", () => {
 test("a material already used in a crafted item counts as full", () => {
   const state = L.setHave(L.setGoal(L.fresh(), "mk1"), "mk1", 1);
 
-  assert.match(rowOf(V.list.mats(state, ui()), "winter_charm"), /1\/1/);
+  assert.match(rowOf(V.list.mats(state, ui()), "gizzard_stone"), /1\/1/);
 });
 
 test("the overview lists every material of the goal, including ones already full", () => {
@@ -42,7 +42,7 @@ test("the overview lists every material of the goal, including ones already full
 
   const html = V.list.home(state, ui());
 
-  assert.deepStrictEqual(order(html), ["holly", "mold", "winter_charm"]);
+  assert.deepStrictEqual(order(html), ["holly", "mold", "hare_pelt", "coal_button", "penguin_feather", "hare_foot", "snowling_heart", "gizzard_stone"]);
   assert.match(rowOf(html, "mold"), /1\/1/);
 });
 
@@ -117,9 +117,9 @@ test("the bundle craft button is enabled only with a full set and says how many"
 });
 
 test("rows that are enough for all 6 Mk V are marked, and no screen says Che", () => {
-  const state = L.setHave(L.fresh(), "winter_charm", 6);
+  const state = L.setHave(L.fresh(), "smugglers_ingot", 6);
   const html = V.list.input(state, { sel: "", opened: [] });
-  assert.match(html, /class="row full"><button type="button" class="open" data-open="winter_charm"/);
+  assert.match(html, /class="row full"><button type="button" class="open" data-open="smugglers_ingot"/);
   assert.match(V.list.home(state, { sel: "" }), /6 cây Rimebrand Mk V/);
   const all = V.list.craft(state, { sel: "" }) + html + V.detailView(state, "mk5") + V.navButtons("craft");
   assert.doesNotMatch(all, /[Cc]hế/);
