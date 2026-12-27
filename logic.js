@@ -88,6 +88,15 @@
     return { ...state, have };
   }
 
+  /* Mọi thứ tính vào tiến độ của `goal`: chính nó, món trung gian và nguyên liệu thô. */
+  const tree = goal => [...new Set([goal, ...Object.keys(has(RECIPES, goal) ? RECIPES[goal].req : {}).flatMap(tree)])];
+
+  function resetProgress(state, goal) {
+    if (!CHAIN.includes(goal)) return state;
+    const gone = new Set(tree(goal));
+    return { ...state, have: Object.fromEntries(Object.entries(state.have).filter(([id]) => !gone.has(id))) };
+  }
+
   const usedBy = id => Object.keys(RECIPES).filter(r => has(RECIPES[r].req, id));
 
   /* Chỉ nhận dữ liệu đúng dạng; tên lạ bị bỏ, số bị ép về khoảng hợp lệ. */
@@ -106,7 +115,7 @@
   }
 
   const api = { MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, nameOf, fresh, count, setHave, setGoal,
-    rawNeed, rows, progress, canCraft, craft, usedBy, parseState, encode, decode };
+    rawNeed, rows, progress, canCraft, craft, resetProgress, usedBy, parseState, encode, decode };
   if (typeof module !== "undefined") module.exports = api;
   else root.Logic = api;
 })(this);

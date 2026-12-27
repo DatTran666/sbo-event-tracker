@@ -65,8 +65,14 @@ test("the back button names the previous item", () => {
   assert.match(V.detailView(L.fresh(), "mk2"), /class="back glass" data-back>‹ Quay lại</);
 });
 
-test("quick buttons include -50 and a reset for the same material", () => {
+test("quick buttons include -50 and no per-material reset", () => {
   const html = V.detailView(L.fresh(), "mk1");
   assert.match(html, /data-add="-50" data-id="holly"/);
-  assert.match(html, /data-zero="holly">Reset</);
+  assert.doesNotMatch(html, /data-zero/);
+});
+
+test("overview and Mk pages offer to reset that Mk's progress", () => {
+  assert.match(V.list.home(L.fresh(), { sel: "" }), /data-reset-mk="mk5">Reset tiến độ Mk V</);
+  assert.match(V.detailView(L.fresh(), "mk2"), /data-reset-mk="mk2"/);
+  assert.doesNotMatch(V.detailView(L.fresh(), "holly"), /data-reset-mk/);
 });

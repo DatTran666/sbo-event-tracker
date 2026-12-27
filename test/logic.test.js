@@ -67,3 +67,10 @@ test("state survives a round trip through a transfer code", () => {
   assert.deepStrictEqual(L.decode(L.encode(s)), s);
   assert.strictEqual(L.decode("%%%"), null);
 });
+
+test("resetProgress clears everything in that Mk's tree and nothing else", () => {
+  const before = { goal: "mk2", have: { holly: 50, mk1: 1, smugglers_ingot: 1, mk2: 1, rime_bone: 2 } };
+  const after = L.resetProgress(before, "mk2");
+  assert.deepStrictEqual(after, { goal: "mk2", have: { rime_bone: 2 } });
+  assert.strictEqual(before.have.holly, 50);
+});
