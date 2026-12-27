@@ -1,6 +1,6 @@
 {
-  "name": "Rimebrand Farm",
-  "short_name": "Rimebrand",
+  "name": "SBO Event Tracker",
+  "short_name": "SBO Tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

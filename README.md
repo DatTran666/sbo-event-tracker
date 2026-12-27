@@ -1,4 +1,4 @@
-# Rimebrand Farm
+# SBO Event Tracker
 
 Theo dõi nguyên liệu chế Rimebrand Mk I → Mk V trong SBO:R, event Christmas 2026. Web tĩnh, không có backend; số liệu lưu trong trình duyệt.
 

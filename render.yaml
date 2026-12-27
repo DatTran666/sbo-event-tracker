@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: rimebrand-farm
+    name: sbo-event-tracker
     runtime: static
     buildCommand: "mkdir -p public && cp index.html style.css logic.js views.js app.js manifest.webmanifest icon-*.png public/"
     staticPublishPath: ./public

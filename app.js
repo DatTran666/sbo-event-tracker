@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const L = window.Logic, V = window.Views;
-  const KEY = "rimebrand-farm-v1", THEME_KEY = "rimebrand-farm-theme", UNDO_LIMIT = 40;
+  const KEY = "sbo-event-tracker-v1", THEME_KEY = "sbo-event-tracker-theme", UNDO_LIMIT = 40;
   const $ = id => document.getElementById(id);
   const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 
