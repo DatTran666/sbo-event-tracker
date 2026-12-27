@@ -16,7 +16,7 @@ test("the final goal is 6 Mk V, so totals are six times the screenshots", () => 
 test("a lower goal only counts its own tree", () => {
   const need = L.rawNeed(L.setGoal(L.fresh(), "mk2"));
 
-  assert.deepStrictEqual(need, { holly: 280, mold: 1, hare_pelt: 2, coal_button: 2, penguin_feather: 2, hare_foot: 1, snowling_heart: 1, gizzard_stone: 1, smugglers_ingot: 1 });
+  assert.deepStrictEqual(need, { holly: 1680, mold: 6, hare_pelt: 12, coal_button: 12, penguin_feather: 12, hare_foot: 6, snowling_heart: 6, gizzard_stone: 6, smugglers_ingot: 6 });
 });
 
 test("crafting consumes ingredients, adds the item and keeps progress", () => {
@@ -43,7 +43,7 @@ test("cannot craft without enough ingredients", () => {
 test("surplus of one material does not raise progress past what is needed", () => {
   const s = L.setHave(L.setGoal(L.fresh(), "mk1"), "holly", 5000);
 
-  assert.strictEqual(L.progress(s).got, 140);
+  assert.strictEqual(L.progress(s).got, 840);
 });
 
 test("counts are clamped to whole numbers from 0 to the limit", () => {
@@ -92,4 +92,23 @@ test("an item is full only when there is enough for all 6 Mk V", () => {
   assert.ok(full.has("coffin_steel"));
   assert.ok(full.has("mimic_tooth"), "already inside the 12 Coffin Steel");
   assert.ok(L.fullItems({ goal: "mk5", have: { mk4: 6 } }).has("winter_charm"));
+});
+
+test("every Mk goal means six swords", () => {
+  for (const goal of L.CHAIN) {
+    const one = L.progress({ goal, have: {} });
+    const six = L.progress({ goal, have: { [goal]: 6 } });
+    assert.strictEqual(six.percent, 100, goal);
+    assert.strictEqual(six.got, one.total, goal);
+  }
+  assert.strictEqual(L.rawNeed({ goal: "mk1", have: {} }).mold, 6);
+  assert.strictEqual(L.progress({ goal: "mk1", have: { mk1: 1 } }).percent, 16);
+});
+
+test("a sword already upgraded still counts toward the lower Mk goal", () => {
+  const split = { goal: "mk1", have: { mk1: 2, mk2: 1, mk5: 3 } };
+
+  assert.strictEqual(L.ownedToward(split), 6);
+  assert.strictEqual(L.progress(split).percent, 100);
+  assert.strictEqual(L.ownedToward({ goal: "mk3", have: { mk2: 4, mk4: 1 } }), 1);
 });

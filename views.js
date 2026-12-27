@@ -23,7 +23,7 @@
     <button type="button" data-add="1" data-id="${id}"${mark} aria-label="Thêm 1 ${L.nameOf(id)}">+</button></span>`; };
 
   const rowClass = (state, ui, id) => `row${ui.sel === id ? " on" : ""}${L.fullItems(state).has(id) ? " full" : ""}`;
-  const goalName = goal => `${L.copies(goal) > 1 ? `${L.copies(goal)} cây ` : ""}${L.RECIPES[goal].name}`;
+  const goalName = goal => `${L.GOAL_COUNT} cây ${L.RECIPES[goal].name}`;
 
   const itemRow = (state, ui, id, sub, ratio, tail) => `<div class="${rowClass(state, ui, id)}">
     <button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b><small>${sub}</small>${ratio === null ? "" : bar(ratio)}</button>${tail}</div>`;
@@ -31,10 +31,10 @@
   function hero(state) {
     const p = L.progress(state), len = 2 * Math.PI * 47;
     const goal = goalName(state.goal);
-    const title = L.count(state, state.goal) >= L.copies(state.goal) ? `Đã có ${goal}` : p.missing ? `Còn thiếu ${p.missing} loại` : "Đủ nguyên liệu";
+    const title = L.ownedToward(state) >= L.GOAL_COUNT ? `Đã có ${goal}` : p.missing ? `Còn thiếu ${p.missing} loại` : "Đủ nguyên liệu";
     return `<div class="hero"><span class="ring"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="47"/>
       ${p.percent ? `<circle class="f" cx="52" cy="52" r="47" stroke-dasharray="${len}" stroke-dashoffset="${len * (1 - p.percent / 100)}"/>` : ""}</svg><span>${p.percent}%</span></span>
-      <span><h2>${title}</h2><p>Mục tiêu: ${goal}. Đã có ${int(p.got)}/${int(p.total)} nguyên liệu.</p></span></div>`;
+      <span><h2>${title}</h2><p>Mục tiêu: ${goal}. Đã có ${int(Math.min(L.ownedToward(state), L.GOAL_COUNT))}/${L.GOAL_COUNT} cây, ${int(p.got)}/${int(p.total)} nguyên liệu.</p></span></div>`;
   }
 
   const goalPicker = state => `<h2 class="gh">Mục tiêu</h2><div class="seg" style="--n:${L.CHAIN.length}">${L.CHAIN.map(id =>

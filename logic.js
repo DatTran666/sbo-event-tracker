@@ -35,9 +35,8 @@
   const CHAIN = ["mk1", "mk2", "mk3", "mk4", "mk5"];
   const PARTS = ["winter_charm", "rootdeep", "horn", "toy", "rime_powder", "coffin_steel"];
 
-  /* Đích cuối của event là 6 cây Mk V; các Mk thấp hơn chỉ là chặng, tính 1 cây. */
-  const FINAL = "mk5", FINAL_COUNT = 6;
-  const copies = goal => (goal === FINAL ? FINAL_COUNT : 1);
+  /* Mục tiêu nào cũng là 6 cây; đích cuối của event là 6 cây Mk V. */
+  const FINAL = "mk5", GOAL_COUNT = 6;
 
   const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const isItem = id => has(MATERIALS, id) || has(RECIPES, id);
@@ -64,11 +63,14 @@
     return need;
   }
 
-  const rawNeed = state => expand(state.goal, {}, copies(state.goal));
+  const rawNeed = state => expand(state.goal, {}, GOAL_COUNT);
+
+  /* Kiếm Mk cao hơn đã dùng kiếm của Mk mục tiêu để nâng cấp, nên vẫn tính cho mục tiêu. */
+  const ownedToward = state => CHAIN.slice(CHAIN.indexOf(state.goal)).reduce((sum, id) => sum + count(state, id), 0);
 
   /* Một dòng cho mỗi nguyên liệu thô của mục tiêu, đã trừ phần nằm trong đồ đã chế. */
   function rows(state) {
-    const open = expand(state.goal, state.have, copies(state.goal));
+    const open = expand(state.goal, { ...state.have, [state.goal]: ownedToward(state) }, GOAL_COUNT);
     return Object.entries(rawNeed(state)).map(([id, total]) => {
       const need = open[id] || 0;
       const have = count(state, id);
@@ -86,7 +88,7 @@
       const rest = qty - Math.min(count(state, id), qty);
       for (const [sub, n] of Object.entries(RECIPES[id].req)) walk(sub, n * rest);
     };
-    walk(FINAL, FINAL_COUNT);
+    walk(FINAL, GOAL_COUNT);
     return new Set(Object.keys(demand).filter(id => count(state, id) >= demand[id]));
   }
 
@@ -139,7 +141,7 @@
     try { return parseState(atob(String(code).replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; }
   }
 
-  const api = { MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, FINAL, FINAL_COUNT, copies, fullItems, nameOf, fresh, count, setHave, setGoal,
+  const api = { MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, FINAL, GOAL_COUNT, ownedToward, fullItems, nameOf, fresh, count, setHave, setGoal,
     rawNeed, rows, progress, canCraft, craft, resetProgress, craftable, craftAll, usedBy, parseState, encode, decode };
   if (typeof module !== "undefined") module.exports = api;
   else root.Logic = api;
