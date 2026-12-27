@@ -121,15 +121,15 @@
     ["add", d => setCount(d.id, L.count(state, d.id) + Number(d.add))],
     ["craftAll", d => {
       const n = L.craftable(state, d.craftAll);
-      if (n) commit(L.craftAll(state, d.craftAll), `Đã chế ${n} ${L.nameOf(d.craftAll)}`);
+      if (n) commit(L.craftAll(state, d.craftAll), `Đã craft ${n} ${L.nameOf(d.craftAll)}`);
     }],
     ["resetMk", d => {
       const short = L.RECIPES[d.resetMk].short;
-      const warning = `Đưa toàn bộ nguyên liệu và món đã chế của ${short} về 0? Nguyên liệu dùng chung (như Frosted Holly) cũng mất ở các Mk khác. Không lấy lại được.`;
+      const warning = `Đưa toàn bộ nguyên liệu và món đã craft của ${short} về 0? Nguyên liệu dùng chung (như Frosted Holly) cũng mất ở các Mk khác. Không lấy lại được.`;
       if (window.confirm(warning)) commit(L.resetProgress(state, d.resetMk), `Đã reset tiến độ ${short}`);
     }],
     ["fold", d => { opened = opened.includes(d.fold) ? opened.filter(id => id !== d.fold) : [...opened, d.fold]; render(); }],
-    ["craft", d => commit(L.craft(state, d.craft), `Đã chế ${L.nameOf(d.craft)}`)],
+    ["craft", d => commit(L.craft(state, d.craft), `Đã craft ${L.nameOf(d.craft)}`)],
     ["goal", d => { sel = d.goal; trail = []; commit(L.setGoal(state, d.goal), `Mục tiêu: ${L.nameOf(d.goal)}`); }],
     ["open", (d, el) => open(d.open, $("detail").contains(el))],
     ["hit", d => { showSearch(false); open(d.hit); }],

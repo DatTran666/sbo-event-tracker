@@ -10,11 +10,11 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, "../views.js"), "utf8"), co
 const V = context.Views;
 
 const ui = extra => ({ sel: "", theme: "auto", ...extra });
-const rowOf = (html, id) => html.split('<div class="row ').find(part => part.includes(`data-open="${id}"`));
+const rowOf = (html, id) => html.split('<div class="row').find(part => part.includes(`data-open="${id}"`));
 const order = html => [...html.matchAll(/data-open="(\w+)"/g)].map(m => m[1]);
 
 test("a completed material shows 1/1 with a green bar", () => {
-  const state = L.setHave(L.fresh(), "winter_charm", 1);
+  const state = L.setHave(L.setGoal(L.fresh(), "mk1"), "winter_charm", 1);
 
   for (const tab of ["home", "mats"]) {
     const row = rowOf(V.list[tab](state, ui()), "winter_charm");
@@ -32,7 +32,7 @@ test("completing a material does not move rows", () => {
 });
 
 test("a material already used in a crafted item counts as full", () => {
-  const state = L.setHave(L.fresh(), "mk1", 1);
+  const state = L.setHave(L.setGoal(L.fresh(), "mk1"), "mk1", 1);
 
   assert.match(rowOf(V.list.mats(state, ui()), "winter_charm"), /1\/1/);
 });
@@ -111,7 +111,16 @@ test("owning bundles shows its materials as complete, multiplied by the count", 
 
 test("the bundle craft button is enabled only with a full set and says how many", () => {
   const ui = { sel: "", opened: ["coffin_steel"] };
-  assert.match(V.list.input(L.fresh(), ui), /data-craft-all="coffin_steel" disabled>Chế Coffin Steel/);
+  assert.match(V.list.input(L.fresh(), ui), /data-craft-all="coffin_steel" disabled>Craft Coffin Steel/);
   const full = { goal: "mk5", have: { holly: 80, mimic_tooth: 2, coffin_lock: 2 } };
-  assert.match(V.list.input(full, ui), /data-craft-all="coffin_steel" >Chế 2 Coffin Steel/);
+  assert.match(V.list.input(full, ui), /data-craft-all="coffin_steel" >Craft 2 Coffin Steel/);
+});
+
+test("rows that are enough for all 6 Mk V are marked, and no screen says Che", () => {
+  const state = L.setHave(L.fresh(), "winter_charm", 6);
+  const html = V.list.input(state, { sel: "", opened: [] });
+  assert.match(html, /class="row full"><button type="button" class="open" data-open="winter_charm"/);
+  assert.match(V.list.home(state, { sel: "" }), /6 cây Rimebrand Mk V/);
+  const all = V.list.craft(state, { sel: "" }) + html + V.detailView(state, "mk5") + V.navButtons("craft");
+  assert.doesNotMatch(all, /[Cc]hế/);
 });

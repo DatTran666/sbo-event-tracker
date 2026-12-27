@@ -32,6 +32,10 @@
   const CHAIN = ["mk1", "mk2", "mk3", "mk4", "mk5"];
   const PARTS = ["rootdeep", "horn", "toy", "rime_powder", "coffin_steel"];
 
+  /* Đích cuối của event là 6 cây Mk V; các Mk thấp hơn chỉ là chặng, tính 1 cây. */
+  const FINAL = "mk5", FINAL_COUNT = 6;
+  const copies = goal => (goal === FINAL ? FINAL_COUNT : 1);
+
   const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const isItem = id => has(MATERIALS, id) || has(RECIPES, id);
   const nameOf = id => (has(RECIPES, id) ? RECIPES[id].name : MATERIALS[id]);
@@ -43,7 +47,7 @@
   const setGoal = (state, goal) => (CHAIN.includes(goal) ? { ...state, goal } : state);
 
   /* Số nguyên liệu thô mà cả cây của `goal` cần. `stock` là đồ đã chế, được dùng trước. */
-  function expand(goal, stock) {
+  function expand(goal, stock, qty) {
     const need = {};
     const left = { ...stock };
     const walk = (id, qty) => {
@@ -53,21 +57,34 @@
       if (qty === used) return;
       for (const [sub, n] of Object.entries(RECIPES[id].req)) walk(sub, n * (qty - used));
     };
-    walk(goal, 1);
+    walk(goal, qty);
     return need;
   }
 
-  const rawNeed = state => expand(state.goal, {});
+  const rawNeed = state => expand(state.goal, {}, copies(state.goal));
 
   /* Một dòng cho mỗi nguyên liệu thô của mục tiêu, đã trừ phần nằm trong đồ đã chế. */
   function rows(state) {
-    const open = expand(state.goal, state.have);
+    const open = expand(state.goal, state.have, copies(state.goal));
     return Object.entries(rawNeed(state)).map(([id, total]) => {
       const need = open[id] || 0;
       const have = count(state, id);
       const left = Math.max(0, need - have);
       return { id, total, need, have, left, ratio: (total - left) / total };
     });
+  }
+
+  /* Món hoặc nguyên liệu này đã đủ cho cả 6 cây Mk V chưa (đồ đã chế được trừ ra trước). */
+  function fullItems(state) {
+    const demand = {};
+    const walk = (id, qty) => {
+      demand[id] = (demand[id] || 0) + qty;
+      if (!has(RECIPES, id)) return;
+      const rest = qty - Math.min(count(state, id), qty);
+      for (const [sub, n] of Object.entries(RECIPES[id].req)) walk(sub, n * rest);
+    };
+    walk(FINAL, FINAL_COUNT);
+    return new Set(Object.keys(demand).filter(id => count(state, id) >= demand[id]));
   }
 
   function progress(state) {
@@ -119,7 +136,7 @@
     try { return parseState(atob(String(code).replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; }
   }
 
-  const api = { MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, nameOf, fresh, count, setHave, setGoal,
+  const api = { MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, FINAL, FINAL_COUNT, copies, fullItems, nameOf, fresh, count, setHave, setGoal,
     rawNeed, rows, progress, canCraft, craft, resetProgress, craftable, craftAll, usedBy, parseState, encode, decode };
   if (typeof module !== "undefined") module.exports = api;
   else root.Logic = api;

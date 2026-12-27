@@ -2,14 +2,14 @@ const test = require("node:test");
 const assert = require("node:assert");
 const L = require("../logic.js");
 
-test("totals for a Mk V from nothing match the screenshots", () => {
+test("the final goal is 6 Mk V, so totals are six times the screenshots", () => {
   const need = L.rawNeed(L.fresh());
 
-  assert.strictEqual(need.holly, 1160);
-  assert.strictEqual(need.mold, 3);
-  assert.strictEqual(need.coat_button, 2);
-  assert.strictEqual(need.rime_bone, 4);
-  assert.strictEqual(need.mimic_tooth, 2);
+  assert.strictEqual(need.holly, 6 * 1160);
+  assert.strictEqual(need.mold, 6 * 3);
+  assert.strictEqual(need.coat_button, 6 * 2);
+  assert.strictEqual(need.rime_bone, 6 * 4);
+  assert.strictEqual(need.mimic_tooth, 6 * 2);
   assert.strictEqual(Object.keys(need).length, 26);
 });
 
@@ -41,9 +41,9 @@ test("cannot craft without enough ingredients", () => {
 });
 
 test("surplus of one material does not raise progress past what is needed", () => {
-  const s = L.setHave(L.fresh(), "holly", 5000);
+  const s = L.setHave(L.setGoal(L.fresh(), "mk1"), "holly", 5000);
 
-  assert.strictEqual(L.progress(s).got, 1160);
+  assert.strictEqual(L.progress(s).got, 120);
 });
 
 test("counts are clamped to whole numbers from 0 to the limit", () => {
@@ -82,4 +82,14 @@ test("craftAll makes as many as the materials allow and subtracts them", () => {
   assert.deepStrictEqual(after.have, { holly: 20, mimic_tooth: 0, coffin_lock: 1, coffin_steel: 2 });
   assert.strictEqual(before.have.holly, 100);
   assert.strictEqual(L.craftAll(after, "coffin_steel"), after);
+});
+
+test("an item is full only when there is enough for all 6 Mk V", () => {
+  const s = { goal: "mk1", have: { winter_charm: 5, mold: 18, coffin_steel: 12 } };
+  const full = L.fullItems(s);
+  assert.ok(!full.has("winter_charm"), "5 of 6");
+  assert.ok(full.has("mold"));
+  assert.ok(full.has("coffin_steel"));
+  assert.ok(full.has("mimic_tooth"), "already inside the 12 Coffin Steel");
+  assert.ok(L.fullItems({ goal: "mk5", have: { mk4: 6 } }).has("winter_charm"));
 });
