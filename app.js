@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id);
   const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 
+  const BACKUP_KEY = KEY + "-backup";
   const read = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
   const write = (key, value) => {
     try { localStorage.setItem(key, value); }
@@ -16,6 +17,54 @@
   let tab = "home", sel = state.goal, pushed = false, trail = [], opened = [];
   let theme = read(THEME_KEY) || "auto";
   let toastTimer;
+
+  /* Bảng chung: undefined = chưa tải xong, false = chưa ai ghi, true = đã có số. */
+  let seeded;
+  const sync = window.Sync && window.Sync.createSync({
+    config: window.SYNC_CONFIG,
+    fetch: (url, options) => window.fetch(url, options),
+    EventSource: window.EventSource,
+    storage: window.localStorage,
+    onRemote: applyRemote,
+    onError: kind => toast(kind === "save" ? "Chưa lưu được lên bảng chung, sẽ thử lại" : "Không tải được bảng chung"),
+  });
+  const shared = Boolean(sync && sync.enabled);
+
+  function applyRemote(have) {
+    if (have === null) {
+      seeded = false;
+      if (sync.signedIn() && Object.keys(state.have).length) { seeded = true; sync.push(state.have); }
+      return;
+    }
+    seeded = true;
+    const next = L.parseState(JSON.stringify({ goal: state.goal, have }));
+    if (!Object.keys(window.Sync.diff(state.have, next.have)).length) return;
+    if (!read(BACKUP_KEY)) write(BACKUP_KEY, JSON.stringify(state));
+    state = next;
+    write(KEY, JSON.stringify(state));
+    render();
+  }
+
+  /* Trả về false nếu thay đổi này không được phép (đang chỉ xem). */
+  function publish(next) {
+    const changes = shared ? window.Sync.diff(state.have, next.have) : {};
+    if (!Object.keys(changes).length) return true;
+    if (!sync.signedIn()) { toast("Bạn đang chỉ xem. Vào Cài đặt nhập mật khẩu để sửa"); return false; }
+    if (seeded === undefined) { toast("Đang tải bảng chung, thử lại sau giây lát"); sync.refresh(); return false; }
+    sync.push(seeded ? changes : next.have);
+    seeded = true;
+    return true;
+  }
+
+  async function unlock() {
+    const password = $("pw").value;
+    if (!password) return toast("Nhập mật khẩu trước");
+    try { await sync.signIn(password); }
+    catch (e) { return toast(e.status === 400 ? "Sai mật khẩu" : "Không kết nối được, thử lại"); }
+    render();
+    toast("Đã mở khoá, bạn sửa được bảng chung");
+    sync.refresh();
+  }
 
   function toast(message) {
     $("toast").textContent = message;
@@ -40,11 +89,13 @@
   }
 
   function render() {
+    const typed = $("pw")?.value;
     const key = focusKey(), tops = [$("list").scrollTop, $("detail").scrollTop];
     applyTheme();
     $("nav").innerHTML = V.navButtons(tab);
     $("tabs").innerHTML = V.navButtons(tab);
-    $("list").innerHTML = V.list[tab](state, { sel, theme, opened });
+    $("list").innerHTML = V.list[tab](state, { sel, theme, opened, board: shared ? { editing: sync.signedIn() } : null });
+    if (typed && $("pw")) $("pw").value = typed;
     $("detail").innerHTML = `<div>${V.detailView(state, sel, trail[trail.length - 1])}</div>`;
     $("app").classList.toggle("push", pushed);
     [$("list").scrollTop, $("detail").scrollTop] = tops;
@@ -53,6 +104,7 @@
 
   function commit(next, message) {
     if (next === state) return;
+    if (!publish(next)) return render();
     if (next.goal !== state.goal) { sel = next.goal; trail = []; }
     state = next;
     write(KEY, JSON.stringify(state));
@@ -96,6 +148,8 @@
   }
 
   const ACTIONS = {
+    unlock,
+    lock: () => { sync.signOut(); render(); toast("Đã khoá, chỉ xem"); },
     link: () => copy(`${location.origin}${location.pathname}#data=${L.encode(state)}`, "Đã chép link"),
     export: () => copy(JSON.stringify(state), "Đã chép dữ liệu"),
     import: () => { const text = window.prompt("Dán dữ liệu đã chép:"); if (text && window.confirm("Thay số liệu trên máy này? Không lấy lại được số cũ.")) replaceState(L.parseState(text), "Đã nhập dữ liệu"); },
@@ -162,6 +216,7 @@
     const command = e.ctrlKey || e.metaKey;
     if (command && e.key.toLowerCase() === "k") { e.preventDefault(); return showSearch(true); }
     if (e.key === "Escape") { if (pushed && !$("ov").classList.contains("show")) { pushed = false; render(); } return showSearch(false); }
+    if (e.key === "Enter" && e.target.id === "pw") return unlock();
     if (e.key === "Enter" && e.target.id === "q") return $("hits").querySelector("button")?.click();
     if (e.key === "Enter" && e.target.dataset.count) {
       const fields = [...$("list").querySelectorAll("input[data-count]")];
@@ -187,4 +242,9 @@
   render();
   importFromLink();
   addEventListener("hashchange", importFromLink);
+  if (shared) {
+    document.querySelector(".side footer").textContent = "Số liệu dùng chung cho mọi người.";
+    sync.start();
+    addEventListener("online", () => { sync.retry(); sync.refresh(); });
+  }
 })();

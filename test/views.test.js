@@ -124,3 +124,9 @@ test("rows that are enough for all 6 Mk V are marked, and no screen says Che", (
   const all = V.list.craft(state, { sel: "" }) + html + V.detailView(state, "mk5") + V.navButtons("craft");
   assert.doesNotMatch(all, /[Cc]hế/);
 });
+
+test("settings offers a password box while viewing and a lock button while editing", () => {
+  assert.doesNotMatch(V.list.settings(L.fresh(), ui()), /Bảng chung/);
+  assert.match(V.list.settings(L.fresh(), ui({ board: { editing: false } })), /type="password"/);
+  assert.match(V.list.settings(L.fresh(), ui({ board: { editing: true } })), /data-act="lock"/);
+});

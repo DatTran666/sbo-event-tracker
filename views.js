@@ -113,10 +113,16 @@
     ${group("Món phụ", L.PARTS.map(id => recipeRow(state, ui, id)).join(""))}`;
 
   const actionRow = (act, label, cls) => `<div class="row"><button type="button" class="open ${cls || ""}" data-act="${act}">${label}</button></div>`;
-  const settingsView = (state, ui) => `<h1>Cài đặt</h1>
+  function boardGroup(ui) {
+    if (!ui.board) return "";
+    return ui.board.editing
+      ? group("Bảng chung", actionRow("lock", "Khoá lại, chỉ xem"), "Máy này đang sửa được. Số bạn nhập hiện cho mọi người mở web.")
+      : group("Bảng chung", `<div class="row"><input id="pw" class="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu sửa" aria-label="Mật khẩu sửa"><button type="button" class="btn p" data-act="unlock">Mở khoá</button></div>`, "Bạn đang chỉ xem. Nhập mật khẩu để sửa số chung.");
+  }
+  const settingsView = (state, ui) => `<h1>Cài đặt</h1>${boardGroup(ui)}
     <h2 class="gh">Giao diện</h2><div class="seg" style="--n:3">${[["light", "Sáng"], ["dark", "Tối"], ["auto", "Tự động"]].map(([k, t]) =>
       `<button type="button" data-theme="${k}" aria-pressed="${ui.theme === k}">${t}</button>`).join("")}</div>
-    ${group("Chuyển sang máy khác", actionRow("link", "Chép link chuyển số liệu"), "Mở link đó trên máy kia để lấy số liệu hiện tại. Hai máy không tự đồng bộ với nhau.")}
+    ${ui.board ? "" : group("Chuyển sang máy khác", actionRow("link", "Chép link chuyển số liệu"), "Mở link đó trên máy kia để lấy số liệu hiện tại. Hai máy không tự đồng bộ với nhau.")}
     ${group("Sao lưu", actionRow("export", "Chép dữ liệu") + actionRow("import", "Nhập dữ liệu"))}
     ${group("", actionRow("reset", "Xoá toàn bộ số liệu", "bad"), "Đã xoá thì không lấy lại được. Nên chép dữ liệu trước.")}`;
 
