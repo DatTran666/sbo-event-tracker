@@ -99,3 +99,11 @@ test("each open bundle has its own Frosted Holly field", () => {
   assert.match(html, /data-count="holly" data-at="horn"/);
   assert.doesNotMatch(html, /nhập ở trên/);
 });
+
+test("owning bundles shows its materials as complete, multiplied by the count", () => {
+  const state = L.setHave(L.fresh(), "coffin_steel", 3);
+  const html = V.list.input(state, { sel: "", opened: ["coffin_steel"] });
+  assert.match(html, /120\/120 · Đủ/);
+  assert.strictEqual(html.split("3/3 · Đủ</span>").length - 1, 2);
+  assert.match(html, /Coffin Steel<\/b><small>Đủ 3\/3 loại/);
+});

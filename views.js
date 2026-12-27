@@ -77,16 +77,19 @@
 
   const inputRow = (state, ui, id) => `<div class="row ${ui.sel === id ? "on" : ""}"><button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b></button>${stepper(state, id)}</div>`;
   /* Nguyên liệu trong bundle. Holly dùng chung: mọi ô Holly cùng hiện một con số. */
+  /* Đã có bundle thì nguyên liệu của nó coi như đủ, số nhân theo số bundle. */
   function bundleBody(state, ui, id) {
+    const made = L.count(state, id);
     return Object.entries(L.RECIPES[id].req).map(([sub, n]) => {
       const have = L.count(state, sub);
-      const status = have >= n ? `<span class="ok">${have}/${n} · Đủ</span>` : `${have}/${n} · <span class="bad">thiếu ${n - have}</span>`;
+      const status = made ? `<span class="ok">${int(n * made)}/${int(n * made)} · Đủ</span>` : have >= n ? `<span class="ok">${have}/${n} · Đủ</span>` : `${have}/${n} · <span class="bad">thiếu ${n - have}</span>`;
       return `<div class="row sub"><span class="open"><b>${L.nameOf(sub)}</b><small>${status}</small></span>${stepper(state, sub, sub === "holly" ? id : "")}</div>`;
     }).join("");
   }
   function bundleRow(state, ui, id) {
     const open = ui.opened.includes(id);
-    const [ok, all] = readyCount(state, id);
+    const [ready, all] = readyCount(state, id);
+    const ok = L.count(state, id) ? all : ready;
     return `<div class="bundle"><div class="row"><button type="button" class="open fold" data-fold="${id}" aria-expanded="${open}"><b>${L.nameOf(id)}</b><small>Đủ ${ok}/${all} loại</small></button>${stepper(state, id)}</div>
       ${open ? bundleBody(state, ui, id) : ""}</div>`;
   }
@@ -95,7 +98,7 @@
     const bundled = new Set(L.PARTS.flatMap(id => Object.keys(L.RECIPES[id].req)).filter(id => id !== "holly"));
     return `<h1>Nhập số</h1><p class="lead">Gõ số đang có vào từng ô. Trên máy tính, nhấn Enter để sang ô kế tiếp.</p>
       ${group("Nguyên liệu farm", rows(Object.keys(L.MATERIALS).filter(id => !bundled.has(id))))}
-      ${group("Bundle", L.PARTS.map(id => bundleRow(state, ui, id)).join(""), "Bấm tên bundle để nhập nguyên liệu của nó. Số ở dòng bundle là số bundle đã chế.")}
+      ${group("Bundle", L.PARTS.map(id => bundleRow(state, ui, id)).join(""), "Bấm tên bundle để nhập nguyên liệu của nó. Số ở dòng bundle là số bundle bạn đang có; nguyên liệu bên dưới tính đủ theo số đó.")}
       ${group("Kiếm đã chế", rows(L.CHAIN))}`;
   };
 
