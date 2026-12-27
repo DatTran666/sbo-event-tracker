@@ -1,0 +1,112 @@
+/* Công thức và phép tính. Không đụng DOM để chạy được cả trong trình duyệt lẫn `node --test`. */
+(function (root) {
+  "use strict";
+
+  const MAX_COUNT = 99999;
+
+  const MATERIALS = {
+    holly: "Frosted Holly", mold: "Hearthcast Sword Mold", winter_charm: "Winter Charm",
+    smugglers_ingot: "Smugglers Ingot", coat_button: "Saint Nick Coat Button", axe_bell: "Saint Nick Axe Bell",
+    rootwood: "Rootwood Chunk", glowcap: "Glowcap Spores", hound_fang: "Root Hound Fang",
+    heartwood: "Frostbitten Heartwood", glowing_cap: "Glowing Cap", thorn_collar: "Thorn Collar",
+    bell_bronze: "Cracked Bell Bronze", minotaur_hide: "Minotaur Hide", hermit_claw: "Bell Hermit Claw",
+    minotaur_horn: "Minotaur Horn", guard_splinter: "Toy Guard Splinter", drum_cord: "Toy Drum Cord",
+    braid: "Drum Major Braid", halberd_head: "Toy Halberd Head", drum_mallet: "Toy Drum Mallet",
+    mace: "Drum Major Mace", rime_bone: "Rime Bone", rime_skull: "Rime Skull",
+    mimic_tooth: "Casket Mimic Tooth", coffin_lock: "Coffin Lock",
+  };
+
+  const RECIPES = {
+    mk1: { name: "Rimebrand", short: "Mk I", smith: 1, sk: 89, req: { holly: 120, mold: 1, winter_charm: 1 } },
+    mk2: { name: "Rimebrand Mk II", short: "Mk II", smith: 15, sk: 177, req: { mk1: 1, holly: 140, smugglers_ingot: 1 } },
+    mk3: { name: "Rimebrand Mk III", short: "Mk III", smith: 30, sk: 262, req: { mk2: 1, holly: 160, mold: 1, rootdeep: 1, coat_button: 1 } },
+    mk4: { name: "Rimebrand Mk IV", short: "Mk IV", smith: 45, sk: 348, req: { mk3: 1, holly: 180, horn: 1, toy: 1, coat_button: 1 } },
+    mk5: { name: "Rimebrand Mk V", short: "Mk V", smith: 60, sk: 436, req: { mk4: 1, holly: 350, mold: 1, coffin_steel: 2, rime_powder: 2, axe_bell: 2 } },
+    rootdeep: { name: "Rootdeep Grip", smith: 25, req: { holly: 30, rootwood: 2, glowcap: 2, hound_fang: 2, heartwood: 1, glowing_cap: 1, thorn_collar: 1 } },
+    horn: { name: "Horn Handguard", smith: 40, req: { holly: 30, bell_bronze: 2, minotaur_hide: 2, hermit_claw: 1, minotaur_horn: 1 } },
+    toy: { name: "Toymaker Fittings", smith: 40, req: { holly: 30, guard_splinter: 2, drum_cord: 2, braid: 2, halberd_head: 1, drum_mallet: 1, mace: 1 } },
+    rime_powder: { name: "Rime Powder", smith: 55, req: { holly: 20, rime_bone: 2, rime_skull: 1 } },
+    coffin_steel: { name: "Coffin Steel", smith: 55, req: { holly: 40, mimic_tooth: 1, coffin_lock: 1 } },
+  };
+
+  const CHAIN = ["mk1", "mk2", "mk3", "mk4", "mk5"];
+  const PARTS = ["rootdeep", "horn", "toy", "rime_powder", "coffin_steel"];
+
+  const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  const isItem = id => has(MATERIALS, id) || has(RECIPES, id);
+  const nameOf = id => (has(RECIPES, id) ? RECIPES[id].name : MATERIALS[id]);
+  const clamp = n => Math.min(MAX_COUNT, Math.max(0, Math.floor(Number(n) || 0)));
+
+  const fresh = () => ({ goal: "mk5", have: {} });
+  const count = (state, id) => state.have[id] || 0;
+  const setHave = (state, id, n) => ({ ...state, have: { ...state.have, [id]: clamp(n) } });
+  const setGoal = (state, goal) => (CHAIN.includes(goal) ? { ...state, goal } : state);
+
+  /* Số nguyên liệu thô mà cả cây của `goal` cần. `stock` là đồ đã chế, được dùng trước. */
+  function expand(goal, stock) {
+    const need = {};
+    const left = { ...stock };
+    const walk = (id, qty) => {
+      if (!has(RECIPES, id)) { need[id] = (need[id] || 0) + qty; return; }
+      const used = Math.min(left[id] || 0, qty);
+      left[id] = (left[id] || 0) - used;
+      if (qty === used) return;
+      for (const [sub, n] of Object.entries(RECIPES[id].req)) walk(sub, n * (qty - used));
+    };
+    walk(goal, 1);
+    return need;
+  }
+
+  const rawNeed = state => expand(state.goal, {});
+
+  /* Một dòng cho mỗi nguyên liệu thô của mục tiêu, đã trừ phần nằm trong đồ đã chế. */
+  function rows(state) {
+    const open = expand(state.goal, state.have);
+    return Object.entries(rawNeed(state)).map(([id, total]) => {
+      const need = open[id] || 0;
+      const have = count(state, id);
+      const left = Math.max(0, need - have);
+      return { id, total, need, have, left, ratio: (total - left) / total };
+    });
+  }
+
+  function progress(state) {
+    const list = rows(state);
+    const total = list.reduce((sum, r) => sum + r.total, 0);
+    const got = total - list.reduce((sum, r) => sum + r.left, 0);
+    return { got, total, percent: Math.floor((100 * got) / total), missing: list.filter(r => r.left > 0).length };
+  }
+
+  const canCraft = (state, id) =>
+    has(RECIPES, id) && Object.entries(RECIPES[id].req).every(([sub, n]) => count(state, sub) >= n);
+
+  function craft(state, id) {
+    if (!canCraft(state, id)) return state;
+    const have = { ...state.have };
+    for (const [sub, n] of Object.entries(RECIPES[id].req)) have[sub] -= n;
+    have[id] = clamp((have[id] || 0) + 1);
+    return { ...state, have };
+  }
+
+  const usedBy = id => Object.keys(RECIPES).filter(r => has(RECIPES[r].req, id));
+
+  /* Chỉ nhận dữ liệu đúng dạng; tên lạ bị bỏ, số bị ép về khoảng hợp lệ. */
+  function parseState(text) {
+    let data;
+    try { data = JSON.parse(text); } catch (e) { return null; }
+    if (!data || typeof data.have !== "object" || data.have === null) return null;
+    const have = Object.fromEntries(Object.entries(data.have).filter(([id]) => isItem(id)).map(([id, n]) => [id, clamp(n)]));
+    return { goal: CHAIN.includes(data.goal) ? data.goal : "mk5", have };
+  }
+
+  /* Mã chuyển máy: JSON toàn ASCII nên btoa dùng được. */
+  const encode = state => btoa(JSON.stringify(state)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  function decode(code) {
+    try { return parseState(atob(String(code).replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; }
+  }
+
+  const api = { MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, nameOf, fresh, count, setHave, setGoal,
+    rawNeed, rows, progress, canCraft, craft, usedBy, parseState, encode, decode };
+  if (typeof module !== "undefined") module.exports = api;
+  else root.Logic = api;
+})(this);

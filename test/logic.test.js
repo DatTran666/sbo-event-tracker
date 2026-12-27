@@ -1,0 +1,69 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const L = require("../logic.js");
+
+test("totals for a Mk V from nothing match the screenshots", () => {
+  const need = L.rawNeed(L.fresh());
+
+  assert.strictEqual(need.holly, 1160);
+  assert.strictEqual(need.mold, 3);
+  assert.strictEqual(need.coat_button, 2);
+  assert.strictEqual(need.rime_bone, 4);
+  assert.strictEqual(need.mimic_tooth, 2);
+  assert.strictEqual(Object.keys(need).length, 26);
+});
+
+test("a lower goal only counts its own tree", () => {
+  const need = L.rawNeed(L.setGoal(L.fresh(), "mk2"));
+
+  assert.deepStrictEqual(need, { holly: 260, mold: 1, winter_charm: 1, smugglers_ingot: 1 });
+});
+
+test("crafting consumes ingredients, adds the item and keeps progress", () => {
+  const start = ["holly:120", "mold:1", "winter_charm:1"].reduce((s, x) => {
+    const [id, n] = x.split(":");
+    return L.setHave(s, id, Number(n));
+  }, L.fresh());
+
+  const after = L.craft(start, "mk1");
+
+  assert.strictEqual(after.have.mk1, 1);
+  assert.strictEqual(after.have.holly, 0);
+  assert.strictEqual(L.progress(after).got, L.progress(start).got);
+  assert.strictEqual(start.have.holly, 120, "the input state is not mutated");
+});
+
+test("cannot craft without enough ingredients", () => {
+  const s = L.fresh();
+
+  assert.strictEqual(L.canCraft(s, "mk1"), false);
+  assert.strictEqual(L.craft(s, "mk1"), s);
+});
+
+test("surplus of one material does not raise progress past what is needed", () => {
+  const s = L.setHave(L.fresh(), "holly", 5000);
+
+  assert.strictEqual(L.progress(s).got, 1160);
+});
+
+test("counts are clamped to whole numbers from 0 to the limit", () => {
+  assert.strictEqual(L.setHave(L.fresh(), "holly", -4).have.holly, 0);
+  assert.strictEqual(L.setHave(L.fresh(), "holly", 2.9).have.holly, 2);
+  assert.strictEqual(L.setHave(L.fresh(), "holly", 1e9).have.holly, L.MAX_COUNT);
+});
+
+test("imported data is validated", () => {
+  const s = L.parseState(JSON.stringify({ goal: "nope", have: { holly: "12", evil: 3 } }));
+
+  assert.strictEqual(s.goal, "mk5");
+  assert.deepStrictEqual(s.have, { holly: 12 });
+  assert.strictEqual(L.parseState("not json"), null);
+  assert.strictEqual(L.parseState('{"goal":"mk5"}'), null);
+});
+
+test("state survives a round trip through a transfer code", () => {
+  const s = L.setHave(L.setGoal(L.fresh(), "mk3"), "rime_bone", 3);
+
+  assert.deepStrictEqual(L.decode(L.encode(s)), s);
+  assert.strictEqual(L.decode("%%%"), null);
+});

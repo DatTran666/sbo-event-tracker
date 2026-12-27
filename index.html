@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#eceff5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rimebrand">
+<title>Rimebrand Farm</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side glass">
+    <b>Rimebrand<span>SBO:R · Christmas 2026</span></b>
+    <button class="sfind" type="button" data-find>Tìm<kbd>Ctrl K</kbd></button>
+    <nav id="nav" aria-label="Các phần"></nav>
+    <footer>Số liệu lưu trên máy này.</footer>
+  </aside>
+  <main class="pane" id="list"></main>
+  <section class="pane" id="detail" aria-label="Chi tiết"></section>
+  <div class="dock">
+    <nav class="tabs glass" id="tabs" aria-label="Các phần"></nav>
+    <button class="find glass" type="button" data-find aria-label="Tìm"></button>
+  </div>
+</div>
+<div class="ov" id="ov">
+  <div class="scrim" data-close></div>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Tìm nhanh">
+    <label><input id="q" type="search" placeholder="Tên nguyên liệu hoặc món chế" autocomplete="off" aria-label="Tìm"></label>
+    <ul id="hits"></ul>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="toastUndo" data-undo>Hoàn tác</button></div>
+<script src="logic.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

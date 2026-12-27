@@ -1,0 +1,4 @@
+public/
+.claude/
+node_modules/
+.env*

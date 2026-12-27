@@ -1,0 +1,105 @@
+/* Dựng HTML từ state. Mọi chữ hiển thị đều lấy từ hằng số trong logic.js. */
+(function (root) {
+  "use strict";
+  const L = root.Logic;
+
+  const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const ICONS = {
+    home: "M4 13a8 8 0 1 1 16 0M12 13l4-4M4 17h16",
+    mats: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
+    craft: "M4 20l9-9M12 4l8 8-3 3-8-8z",
+    settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
+    search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L21 21",
+  };
+  const TABS = [["home", "Tổng quan"], ["mats", "Cần farm"], ["craft", "Chế tạo"], ["settings", "Cài đặt"]];
+
+  const int = n => n.toLocaleString("vi-VN");
+  const bar = ratio => `<span class="bar ${ratio >= 1 ? "done" : ""}"><i style="width:${Math.min(1, ratio) * 100}%"></i></span>`;
+  const group = (title, inner, foot) => `${title ? `<h2 class="gh">${title}</h2>` : ""}<div class="list">${inner}</div>${foot ? `<p class="gf">${foot}</p>` : ""}`;
+  const navButtons = tab => TABS.map(([k, t]) => `<button type="button" data-tab="${k}" ${k === tab ? 'aria-current="page"' : ""}>${icon(ICONS[k])}<span>${t}</span></button>`).join("");
+
+  const stepper = (state, id) => `<span class="stp">
+    <button type="button" data-add="-1" data-id="${id}" aria-label="Bớt 1 ${L.nameOf(id)}">−</button>
+    <input type="number" inputmode="numeric" min="0" max="${L.MAX_COUNT}" data-count="${id}" value="${L.count(state, id)}" aria-label="Đang có ${L.nameOf(id)}">
+    <button type="button" data-add="1" data-id="${id}" aria-label="Thêm 1 ${L.nameOf(id)}">+</button></span>`;
+
+  const itemRow = (ui, id, sub, ratio, tail) => `<div class="row ${ui.sel === id ? "on" : ""}">
+    <button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b><small>${sub}</small>${ratio === null ? "" : bar(ratio)}</button>${tail}</div>`;
+
+  const needText = r => (r.left ? `${int(r.have)}/${int(r.need)} · <span class="bad">thiếu ${int(r.left)}</span>` : `<span class="ok">Đủ</span> · đang có ${int(r.have)}`);
+  const matRow = (state, ui, r) => itemRow(ui, r.id, needText(r), r.ratio, stepper(state, r.id));
+
+  const craftButton = (state, id) => `<button type="button" class="btn p" data-craft="${id}" ${L.canCraft(state, id) ? "" : "disabled"}>Chế</button>`;
+  const readyCount = (state, id) => {
+    const req = Object.entries(L.RECIPES[id].req);
+    return [req.filter(([sub, n]) => L.count(state, sub) >= n).length, req.length];
+  };
+  function recipeRow(state, ui, id) {
+    const [ok, all] = readyCount(state, id);
+    const owned = L.count(state, id);
+    return itemRow(ui, id, `Đủ ${ok}/${all} loại${owned ? ` · đang có ${owned}` : ""}`, ok / all, craftButton(state, id));
+  }
+
+  function hero(state) {
+    const p = L.progress(state), len = 2 * Math.PI * 47;
+    const goal = L.RECIPES[state.goal].name;
+    const title = L.count(state, state.goal) ? `Đã có ${goal}` : p.missing ? `Còn thiếu ${p.missing} loại` : "Đủ nguyên liệu";
+    return `<div class="hero"><span class="ring"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="47"/>
+      ${p.percent ? `<circle class="f" cx="52" cy="52" r="47" stroke-dasharray="${len}" stroke-dashoffset="${len * (1 - p.percent / 100)}"/>` : ""}</svg><span>${p.percent}%</span></span>
+      <span><h2>${title}</h2><p>Mục tiêu: ${goal}. Đã có ${int(p.got)}/${int(p.total)} nguyên liệu.</p></span></div>`;
+  }
+
+  const goalPicker = state => `<h2 class="gh">Mục tiêu</h2><div class="seg" style="--n:${L.CHAIN.length}">${L.CHAIN.map(id =>
+    `<button type="button" data-goal="${id}" aria-pressed="${state.goal === id}">${L.RECIPES[id].short}</button>`).join("")}</div>`;
+
+  function homeView(state, ui) {
+    const ready = [...L.PARTS, ...L.CHAIN].filter(id => L.canCraft(state, id));
+    const missing = L.rows(state).filter(r => r.left > 0).sort((a, b) => a.ratio - b.ratio || b.left - a.left).slice(0, 6);
+    return `<h1>Tổng quan</h1>${hero(state)}${goalPicker(state)}
+      ${ready.length ? group("Chế được ngay", ready.map(id => recipeRow(state, ui, id)).join("")) : ""}
+      ${missing.length ? group("Thiếu nhiều nhất", missing.map(r => matRow(state, ui, r)).join("")) : ""}`;
+  }
+
+  function matsView(state, ui) {
+    const all = L.rows(state);
+    const missing = all.filter(r => r.left > 0), done = all.filter(r => !r.left);
+    return `<h1>Cần farm</h1><p class="lead">Cho ${L.RECIPES[state.goal].name}. Bấm tên để cộng nhanh và xem dùng vào đâu.</p>
+      ${missing.length ? group(`Còn thiếu · ${missing.length}`, missing.map(r => matRow(state, ui, r)).join("")) : ""}
+      ${done.length ? group(`Đã đủ · ${done.length}`, done.map(r => matRow(state, ui, r)).join("")) : ""}`;
+  }
+
+  const craftView = (state, ui) => `<h1>Chế tạo</h1><p class="lead">Bấm Chế thì nguyên liệu tự trừ và món đó tăng 1.</p>
+    ${group("Kiếm Rimebrand", L.CHAIN.map(id => recipeRow(state, ui, id)).join(""))}
+    ${group("Món phụ", L.PARTS.map(id => recipeRow(state, ui, id)).join(""))}`;
+
+  const actionRow = (act, label, cls) => `<div class="row"><button type="button" class="open ${cls || ""}" data-act="${act}">${label}</button></div>`;
+  const settingsView = (state, ui) => `<h1>Cài đặt</h1>
+    <h2 class="gh">Giao diện</h2><div class="seg" style="--n:3">${[["light", "Sáng"], ["dark", "Tối"], ["auto", "Tự động"]].map(([k, t]) =>
+      `<button type="button" data-theme="${k}" aria-pressed="${ui.theme === k}">${t}</button>`).join("")}</div>
+    ${group("Chuyển sang máy khác", actionRow("link", "Chép link chuyển số liệu"), "Mở link đó trên máy kia để lấy số liệu hiện tại. Hai máy không tự đồng bộ với nhau.")}
+    ${group("Sao lưu", actionRow("export", "Chép dữ liệu") + actionRow("import", "Nhập dữ liệu"))}
+    ${group("", actionRow("reset", "Xoá toàn bộ số liệu", "bad"), "Xoá nhầm thì bấm Hoàn tác.")}`;
+
+  const quickButtons = id => `<div class="quick">${[-10, -5, -1, 5, 10, 50].map(n =>
+    `<button type="button" data-add="${n}" data-id="${id}">${n > 0 ? "+" : "−"}${Math.abs(n)}</button>`).join("")}</div>`;
+  const ownCard = (state, id) => `<div class="list"><div class="row"><span class="open"><b>Đang có</b></span>${stepper(state, id)}</div></div>${quickButtons(id)}`;
+
+  function ingredientRow(state, ui, id, n) {
+    const have = L.count(state, id);
+    const sub = `Cần ${n} · ${have >= n ? '<span class="ok">Đủ</span>' : `<span class="bad">thiếu ${n - have}</span>`}`;
+    return itemRow(ui, id, sub, have / n, stepper(state, id));
+  }
+
+  function detailView(state, id) {
+    const ui = { sel: "" };
+    const recipe = L.RECIPES[id];
+    const uses = L.usedBy(id);
+    const lead = recipe ? `Smithing ${recipe.smith}${recipe.sk ? ` · SK ${recipe.sk}` : ""}` : "Nguyên liệu farm";
+    return `<h1>${L.nameOf(id)}</h1><p class="lead">${lead}</p>${ownCard(state, id)}
+      ${recipe ? group("Công thức cho 1 món", Object.entries(recipe.req).map(([sub, n]) => ingredientRow(state, ui, sub, n)).join("")) +
+        `<button type="button" class="btn p w" data-craft="${id}" ${L.canCraft(state, id) ? "" : "disabled"}>Chế ${recipe.name}</button>` : ""}
+      ${uses.length ? group("Dùng để chế", uses.map(r => `<div class="row"><button type="button" class="open" data-open="${r}"><b>${L.nameOf(r)}</b></button><span class="val">×${L.RECIPES[r].req[id]}</span></div>`).join("")) : ""}`;
+  }
+
+  root.Views = { TABS, ICONS, icon, navButtons, detailView, list: { home: homeView, mats: matsView, craft: craftView, settings: settingsView } };
+})(this);
