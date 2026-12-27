@@ -79,7 +79,7 @@ test("overview and Mk pages offer to reset that Mk's progress", () => {
 
 test("the input tab has one number field for every material and crafted item", () => {
   const html = V.list.input(L.fresh(), { sel: "", opened: L.PARTS });
-  for (const id of [...Object.keys(L.MATERIALS), ...Object.keys(L.RECIPES)])
+  for (const id of [...Object.keys(L.MATERIALS), ...Object.keys(L.RECIPES)].filter(id => id !== "holly"))
     assert.strictEqual(html.split(`data-count="${id}"`).length - 1, 1, id);
   assert.match(V.navButtons("input"), /data-tab="input" aria-current="page"/);
 });
@@ -91,4 +91,11 @@ test("bundle materials are hidden until the bundle is opened", () => {
   const open = V.list.input(L.fresh(), { sel: "", opened: ["coffin_steel"] });
   assert.match(open, /data-count="mimic_tooth"/);
   assert.doesNotMatch(open, /data-count="rime_bone"/);
+});
+
+test("each open bundle has its own Frosted Holly field", () => {
+  const html = V.list.input(L.fresh(), { sel: "", opened: ["coffin_steel", "horn"] });
+  assert.match(html, /data-count="holly" data-at="coffin_steel"/);
+  assert.match(html, /data-count="holly" data-at="horn"/);
+  assert.doesNotMatch(html, /nhập ở trên/);
 });

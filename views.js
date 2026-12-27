@@ -19,10 +19,11 @@
   const group = (title, inner, foot) => `${title ? `<h2 class="gh">${title}</h2>` : ""}<div class="list">${inner}</div>${foot ? `<p class="gf">${foot}</p>` : ""}`;
   const navButtons = tab => TABS.map(([k, t]) => `<button type="button" data-tab="${k}" ${k === tab ? 'aria-current="page"' : ""}>${icon(ICONS[k])}<span>${t}</span></button>`).join("");
 
-  const stepper = (state, id) => `<span class="stp">
-    <button type="button" data-add="-1" data-id="${id}" aria-label="Bớt 1 ${L.nameOf(id)}">−</button>
-    <input type="number" inputmode="numeric" min="0" max="${L.MAX_COUNT}" data-count="${id}" value="${L.count(state, id)}" aria-label="Đang có ${L.nameOf(id)}">
-    <button type="button" data-add="1" data-id="${id}" aria-label="Thêm 1 ${L.nameOf(id)}">+</button></span>`;
+  /* `at` phân biệt các ô trùng nguyên liệu, để vẽ lại xong con trỏ vẫn ở đúng ô. */
+  const stepper = (state, id, at) => { const mark = at ? ` data-at="${at}"` : ""; return `<span class="stp">
+    <button type="button" data-add="-1" data-id="${id}"${mark} aria-label="Bớt 1 ${L.nameOf(id)}">−</button>
+    <input type="number" inputmode="numeric" min="0" max="${L.MAX_COUNT}" data-count="${id}"${mark} value="${L.count(state, id)}" aria-label="Đang có ${L.nameOf(id)}">
+    <button type="button" data-add="1" data-id="${id}"${mark} aria-label="Thêm 1 ${L.nameOf(id)}">+</button></span>`; };
 
   const itemRow = (ui, id, sub, ratio, tail) => `<div class="row ${ui.sel === id ? "on" : ""}">
     <button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b><small>${sub}</small>${ratio === null ? "" : bar(ratio)}</button>${tail}</div>`;
@@ -75,13 +76,12 @@
   }
 
   const inputRow = (state, ui, id) => `<div class="row ${ui.sel === id ? "on" : ""}"><button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b></button>${stepper(state, id)}</div>`;
-  /* Nguyên liệu trong bundle. Holly dùng chung nên chỉ nhập ở danh sách trên, tránh hai ô trùng nhau. */
+  /* Nguyên liệu trong bundle. Holly dùng chung: mọi ô Holly cùng hiện một con số. */
   function bundleBody(state, ui, id) {
     return Object.entries(L.RECIPES[id].req).map(([sub, n]) => {
       const have = L.count(state, sub);
       const status = have >= n ? `<span class="ok">${have}/${n} · Đủ</span>` : `${have}/${n} · <span class="bad">thiếu ${n - have}</span>`;
-      const tail = sub === "holly" ? `<span class="val">nhập ở trên</span>` : stepper(state, sub);
-      return `<div class="row sub"><span class="open"><b>${L.nameOf(sub)}</b><small>${status}</small></span>${tail}</div>`;
+      return `<div class="row sub"><span class="open"><b>${L.nameOf(sub)}</b><small>${status}</small></span>${stepper(state, sub, sub === "holly" ? id : "")}</div>`;
     }).join("");
   }
   function bundleRow(state, ui, id) {
