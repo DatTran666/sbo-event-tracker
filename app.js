@@ -13,7 +13,7 @@
   };
 
   let state = L.parseState(read(KEY)) || L.fresh();
-  let tab = "home", sel = state.goal, pushed = false, trail = [];
+  let tab = "home", sel = state.goal, pushed = false, trail = [], opened = [];
   let theme = read(THEME_KEY) || "auto";
   let toastTimer;
 
@@ -44,7 +44,7 @@
     applyTheme();
     $("nav").innerHTML = V.navButtons(tab);
     $("tabs").innerHTML = V.navButtons(tab);
-    $("list").innerHTML = V.list[tab](state, { sel, theme });
+    $("list").innerHTML = V.list[tab](state, { sel, theme, opened });
     $("detail").innerHTML = `<div>${V.detailView(state, sel, trail[trail.length - 1])}</div>`;
     $("app").classList.toggle("push", pushed);
     [$("list").scrollTop, $("detail").scrollTop] = tops;
@@ -124,6 +124,7 @@
       const warning = `Đưa toàn bộ nguyên liệu và món đã chế của ${short} về 0? Nguyên liệu dùng chung (như Frosted Holly) cũng mất ở các Mk khác. Không lấy lại được.`;
       if (window.confirm(warning)) commit(L.resetProgress(state, d.resetMk), `Đã reset tiến độ ${short}`);
     }],
+    ["fold", d => { opened = opened.includes(d.fold) ? opened.filter(id => id !== d.fold) : [...opened, d.fold]; render(); }],
     ["craft", d => commit(L.craft(state, d.craft), `Đã chế ${L.nameOf(d.craft)}`)],
     ["goal", d => { sel = d.goal; trail = []; commit(L.setGoal(state, d.goal), `Mục tiêu: ${L.nameOf(d.goal)}`); }],
     ["open", (d, el) => open(d.open, $("detail").contains(el))],

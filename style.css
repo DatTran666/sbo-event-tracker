@@ -113,4 +113,10 @@ h1{font-size:2rem;line-height:1.12;letter-spacing:-.022em;margin-bottom:14px}
   #detail{padding:22px 16px 30px}
 }
 .list.own{margin-top:10px}
+.bundle+.bundle{border-top:1px solid var(--line)}
+.fold b::after{content:"▾";display:inline-block;margin-left:8px;color:var(--sub);transform:rotate(-90deg)}
+.fold[aria-expanded=true] b::after{transform:none}
+.row.sub{padding-left:32px;background:var(--fill)}
+.row.sub .stp{background:var(--card)}
+.row.sub .stp input{background:var(--fill)}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}

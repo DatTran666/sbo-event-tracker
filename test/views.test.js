@@ -77,8 +77,18 @@ test("overview and Mk pages offer to reset that Mk's progress", () => {
   assert.doesNotMatch(V.detailView(L.fresh(), "holly"), /data-reset-mk/);
 });
 
-test("the input tab has a number field for every material and crafted item", () => {
-  const html = V.list.input(L.fresh(), { sel: "" });
-  for (const id of [...Object.keys(L.MATERIALS), ...Object.keys(L.RECIPES)]) assert.match(html, new RegExp(`data-count="${id}"`));
+test("the input tab has one number field for every material and crafted item", () => {
+  const html = V.list.input(L.fresh(), { sel: "", opened: L.PARTS });
+  for (const id of [...Object.keys(L.MATERIALS), ...Object.keys(L.RECIPES)])
+    assert.strictEqual(html.split(`data-count="${id}"`).length - 1, 1, id);
   assert.match(V.navButtons("input"), /data-tab="input" aria-current="page"/);
+});
+
+test("bundle materials are hidden until the bundle is opened", () => {
+  const closed = V.list.input(L.fresh(), { sel: "", opened: [] });
+  assert.match(closed, /data-fold="coffin_steel" aria-expanded="false"/);
+  assert.doesNotMatch(closed, /data-count="mimic_tooth"/);
+  const open = V.list.input(L.fresh(), { sel: "", opened: ["coffin_steel"] });
+  assert.match(open, /data-count="mimic_tooth"/);
+  assert.doesNotMatch(open, /data-count="rime_bone"/);
 });

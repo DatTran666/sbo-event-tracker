@@ -75,11 +75,28 @@
   }
 
   const inputRow = (state, ui, id) => `<div class="row ${ui.sel === id ? "on" : ""}"><button type="button" class="open" data-open="${id}"><b>${L.nameOf(id)}</b></button>${stepper(state, id)}</div>`;
+  /* Nguyên liệu trong bundle. Holly dùng chung nên chỉ nhập ở danh sách trên, tránh hai ô trùng nhau. */
+  function bundleBody(state, ui, id) {
+    return Object.entries(L.RECIPES[id].req).map(([sub, n]) => {
+      const have = L.count(state, sub);
+      const status = have >= n ? `<span class="ok">${have}/${n} · Đủ</span>` : `${have}/${n} · <span class="bad">thiếu ${n - have}</span>`;
+      const tail = sub === "holly" ? `<span class="val">nhập ở trên</span>` : stepper(state, sub);
+      return `<div class="row sub"><span class="open"><b>${L.nameOf(sub)}</b><small>${status}</small></span>${tail}</div>`;
+    }).join("");
+  }
+  function bundleRow(state, ui, id) {
+    const open = ui.opened.includes(id);
+    const [ok, all] = readyCount(state, id);
+    return `<div class="bundle"><div class="row"><button type="button" class="open fold" data-fold="${id}" aria-expanded="${open}"><b>${L.nameOf(id)}</b><small>Đủ ${ok}/${all} loại</small></button>${stepper(state, id)}</div>
+      ${open ? bundleBody(state, ui, id) : ""}</div>`;
+  }
   const inputView = (state, ui) => {
     const rows = ids => ids.map(id => inputRow(state, ui, id)).join("");
+    const bundled = new Set(L.PARTS.flatMap(id => Object.keys(L.RECIPES[id].req)).filter(id => id !== "holly"));
     return `<h1>Nhập số</h1><p class="lead">Gõ số đang có vào từng ô. Trên máy tính, nhấn Enter để sang ô kế tiếp.</p>
-      ${group("Nguyên liệu farm", rows(Object.keys(L.MATERIALS)))}
-      ${group("Món đã chế", rows([...L.PARTS, ...L.CHAIN]))}`;
+      ${group("Nguyên liệu farm", rows(Object.keys(L.MATERIALS).filter(id => !bundled.has(id))))}
+      ${group("Bundle", L.PARTS.map(id => bundleRow(state, ui, id)).join(""), "Bấm tên bundle để nhập nguyên liệu của nó. Số ở dòng bundle là số bundle đã chế.")}
+      ${group("Kiếm đã chế", rows(L.CHAIN))}`;
   };
 
   const craftView = (state, ui) => `<h1>Chế tạo</h1><p class="lead">Bấm Chế thì nguyên liệu tự trừ và món đó tăng 1.</p>
