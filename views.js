@@ -57,17 +57,11 @@
   const goalPicker = state => `<h2 class="gh">Mục tiêu</h2><div class="seg" style="--n:${L.CHAIN.length}">${L.CHAIN.map(id =>
     `<button type="button" data-goal="${id}" aria-pressed="${state.goal === id}">${L.RECIPES[id].short}</button>`).join("")}</div>`;
 
-  /* 6 loại thiếu nhất. app.js giữ nguyên danh sách này để dòng vừa đủ không biến mất. */
-  const farmIds = state => L.rows(state).filter(r => r.left > 0)
-    .sort((a, b) => a.ratio - b.ratio || b.left - a.left).slice(0, 6).map(r => r.id);
-
   function homeView(state, ui) {
     const ready = [...L.PARTS, ...L.CHAIN].filter(id => L.canCraft(state, id));
-    const byId = new Map(L.rows(state).map(r => [r.id, r]));
-    const farm = ui.farm.map(id => byId.get(id)).filter(Boolean);
     return `<h1>Tổng quan</h1>${hero(state)}${goalPicker(state)}
       ${ready.length ? group("Chế được ngay", ready.map(id => recipeRow(state, ui, id)).join("")) : ""}
-      ${farm.length ? group("Thiếu nhiều nhất", farm.map(r => matRow(state, ui, r)).join("")) : ""}`;
+      ${group(`Nguyên liệu cho ${L.RECIPES[state.goal].short}`, L.rows(state).map(r => matRow(state, ui, r)).join(""))}`;
   }
 
   function matsView(state, ui) {
@@ -110,5 +104,5 @@
       ${uses.length ? group("Dùng để chế", uses.map(r => `<div class="row"><button type="button" class="open" data-open="${r}"><b>${L.nameOf(r)}</b></button><span class="val">×${L.RECIPES[r].req[id]}</span></div>`).join("")) : ""}`;
   }
 
-  root.Views = { TABS, ICONS, icon, navButtons, detailView, farmIds, list: { home: homeView, mats: matsView, craft: craftView, settings: settingsView } };
+  root.Views = { TABS, ICONS, icon, navButtons, detailView, list: { home: homeView, mats: matsView, craft: craftView, settings: settingsView } };
 })(this);

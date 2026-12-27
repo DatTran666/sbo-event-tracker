@@ -16,7 +16,6 @@
   let tab = "home", sel = "mk5", pushed = false;
   let theme = read(THEME_KEY) || "auto";
   let toastTimer;
-  let farm = V.farmIds(state);
 
   function toast(message) {
     $("toast").textContent = message;
@@ -45,7 +44,7 @@
     applyTheme();
     $("nav").innerHTML = V.navButtons(tab);
     $("tabs").innerHTML = V.navButtons(tab);
-    $("list").innerHTML = V.list[tab](state, { sel, theme, farm });
+    $("list").innerHTML = V.list[tab](state, { sel, theme });
     $("detail").innerHTML = `<div><button type="button" class="back glass" data-back>‹ Quay lại</button>${V.detailView(state, sel)}</div>`;
     $("app").classList.toggle("push", pushed);
     [$("list").scrollTop, $("detail").scrollTop] = tops;
@@ -54,9 +53,7 @@
 
   function commit(next, message) {
     if (next === state) return;
-    const goalChanged = next.goal !== state.goal;
     state = next;
-    if (goalChanged) farm = V.farmIds(state);
     write(KEY, JSON.stringify(state));
     render();
     toast(message);
@@ -114,7 +111,7 @@
     ["goal", d => commit(L.setGoal(state, d.goal), `Mục tiêu: ${L.nameOf(d.goal)}`)],
     ["open", d => open(d.open)],
     ["hit", d => { showSearch(false); open(d.hit); }],
-    ["tab", d => { tab = d.tab; farm = V.farmIds(state); pushed = false; $("list").scrollTop = 0; render(); }],
+    ["tab", d => { tab = d.tab; pushed = false; $("list").scrollTop = 0; render(); }],
     ["theme", d => { theme = d.theme; write(THEME_KEY, theme); render(); }],
     ["act", d => ACTIONS[d.act]()],
     ["back", () => { pushed = false; render(); }],
@@ -144,7 +141,7 @@
     if (e.key === "Enter" && e.target.id === "q") return $("hits").querySelector("button")?.click();
     if (e.key === "Enter" && e.target.dataset.count) return e.target.blur();
     if (typing) return;
-    if (!command && /^[1-4]$/.test(e.key)) { tab = V.TABS[e.key - 1][0]; farm = V.farmIds(state); pushed = false; render(); }
+    if (!command && /^[1-4]$/.test(e.key)) { tab = V.TABS[e.key - 1][0]; pushed = false; render(); }
   });
 
   /* Mở link chuyển máy: hỏi trước khi ghi đè số liệu đang có. */

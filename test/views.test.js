@@ -9,7 +9,7 @@ const context = vm.createContext({ Logic: L });
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../views.js"), "utf8"), context);
 const V = context.Views;
 
-const ui = extra => ({ sel: "", theme: "auto", farm: ["winter_charm", "holly"], ...extra });
+const ui = extra => ({ sel: "", theme: "auto", ...extra });
 const rowOf = (html, id) => html.split('<div class="row ').find(part => part.includes(`data-open="${id}"`));
 const order = html => [...html.matchAll(/data-open="(\w+)"/g)].map(m => m[1]);
 
@@ -35,4 +35,13 @@ test("a material already used in a crafted item counts as full", () => {
   const state = L.setHave(L.fresh(), "mk1", 1);
 
   assert.match(rowOf(V.list.mats(state, ui()), "winter_charm"), /1\/1/);
+});
+
+test("the overview lists every material of the goal, including ones already full", () => {
+  const state = L.setHave(L.setGoal(L.fresh(), "mk1"), "mold", 1);
+
+  const html = V.list.home(state, ui());
+
+  assert.deepStrictEqual(order(html), ["holly", "mold", "winter_charm"]);
+  assert.match(rowOf(html, "mold"), /1\/1/);
 });
