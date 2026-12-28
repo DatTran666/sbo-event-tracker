@@ -8,7 +8,9 @@
     holly: "Frosted Holly", mold: "Hearthcast Sword Mold", 
     hare_pelt: "Snow Hare Pelt", coal_button: "Coal Button", penguin_feather: "Mere Penguin Feather",
     hare_foot: "Snow Hare Foot", snowling_heart: "Snowling Heart", gizzard_stone: "Warm Gizzard Stone",
-    smugglers_ingot: "Smugglers Ingot", coat_button: "Saint Nick Coat Button", axe_bell: "Saint Nick Axe Bell",
+    bone_whistle: "Bone Whistle", tarred_rope: "Tarred Rope",
+    knuckle_wraps: "Bruiser Knuckle Wraps", brass_spyglass: "Brass Spyglass", silver_cup: "Ashmere Silver Cup",
+    box_plate: "Scorched Box Plate", coat_button: "Saint Nick Coat Button", axe_bell: "Saint Nick Axe Bell",
     rootwood: "Rootwood Chunk", glowcap: "Glowcap Spores", hound_fang: "Root Hound Fang",
     heartwood: "Frostbitten Heartwood", glowing_cap: "Glowing Cap", thorn_collar: "Thorn Collar",
     bell_bronze: "Cracked Bell Bronze", minotaur_hide: "Minotaur Hide", hermit_claw: "Bell Hermit Claw",
@@ -24,6 +26,9 @@
     "Snow Hare": ["hare_pelt", "hare_foot"],
     "Snowling": ["coal_button", "snowling_heart"],
     "Mere Penguin": ["penguin_feather", "gizzard_stone"],
+    "Kobold Lookout": ["bone_whistle", "brass_spyglass"],
+    "Kobold Cutter": ["tarred_rope", "silver_cup"],
+    "Kobold Bruiser": ["knuckle_wraps", "box_plate"],
     "Root Brute": ["rootwood", "heartwood"],
     "Glowcap": ["glowcap", "glowing_cap"],
     "Root Hound": ["hound_fang", "thorn_collar"],
@@ -46,6 +51,7 @@
     mk4: { name: "Rimebrand Mk IV", short: "Mk IV", smith: 45, sk: 348, req: { mk3: 1, holly: 180, horn: 1, toy: 1, coat_button: 1 } },
     mk5: { name: "Rimebrand Mk V", short: "Mk V", smith: 60, sk: 436, req: { mk4: 1, holly: 350, mold: 1, coffin_steel: 2, rime_powder: 2, axe_bell: 2 } },
     winter_charm: { name: "Winter Charm", smith: 1, req: { holly: 20, hare_pelt: 2, coal_button: 2, penguin_feather: 2, hare_foot: 1, snowling_heart: 1, gizzard_stone: 1 } },
+    smugglers_ingot: { name: "Smugglers Ingot", smith: 10, req: { holly: 30, bone_whistle: 2, tarred_rope: 2, knuckle_wraps: 2, brass_spyglass: 1, silver_cup: 1, box_plate: 1 } },
     rootdeep: { name: "Rootdeep Grip", smith: 25, req: { holly: 30, rootwood: 2, glowcap: 2, hound_fang: 2, heartwood: 1, glowing_cap: 1, thorn_collar: 1 } },
     horn: { name: "Horn Handguard", smith: 40, req: { holly: 30, bell_bronze: 2, minotaur_hide: 2, hermit_claw: 1, minotaur_horn: 1 } },
     toy: { name: "Toymaker Fittings", smith: 40, req: { holly: 30, guard_splinter: 2, drum_cord: 2, braid: 2, halberd_head: 1, drum_mallet: 1, mace: 1 } },
@@ -54,7 +60,7 @@
   };
 
   const CHAIN = ["mk1", "mk2", "mk3", "mk4", "mk5"];
-  const PARTS = ["winter_charm", "rootdeep", "horn", "toy", "rime_powder", "coffin_steel"];
+  const PARTS = ["winter_charm", "smugglers_ingot", "rootdeep", "horn", "toy", "rime_powder", "coffin_steel"];
 
   /* Mục tiêu nào cũng là 6 cây; đích cuối của event là 6 cây Mk V. */
   const FINAL = "mk5", GOAL_COUNT = 6;

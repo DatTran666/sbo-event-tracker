@@ -5,18 +5,18 @@ const L = require("../logic.js");
 test("the final goal is 6 Mk V, so totals are six times the screenshots", () => {
   const need = L.rawNeed(L.fresh());
 
-  assert.strictEqual(need.holly, 6 * 1180);
+  assert.strictEqual(need.holly, 6 * 1210);
   assert.strictEqual(need.mold, 6 * 3);
   assert.strictEqual(need.coat_button, 6 * 2);
   assert.strictEqual(need.rime_bone, 6 * 4);
   assert.strictEqual(need.mimic_tooth, 6 * 2);
-  assert.strictEqual(Object.keys(need).length, 31);
+  assert.strictEqual(Object.keys(need).length, 36);
 });
 
 test("a lower goal only counts its own tree", () => {
   const need = L.rawNeed(L.setGoal(L.fresh(), "mk2"));
 
-  assert.deepStrictEqual(need, { holly: 1680, mold: 6, hare_pelt: 12, coal_button: 12, penguin_feather: 12, hare_foot: 6, snowling_heart: 6, gizzard_stone: 6, smugglers_ingot: 6 });
+  assert.deepStrictEqual(need, { holly: 1860, mold: 6, hare_pelt: 12, coal_button: 12, penguin_feather: 12, hare_foot: 6, snowling_heart: 6, gizzard_stone: 6, bone_whistle: 12, tarred_rope: 12, knuckle_wraps: 12, brass_spyglass: 6, silver_cup: 6, box_plate: 6 });
 });
 
 test("crafting consumes ingredients, adds the item and keeps progress", () => {
@@ -113,11 +113,21 @@ test("a sword already upgraded still counts toward the lower Mk goal", () => {
   assert.strictEqual(L.ownedToward({ goal: "mk3", have: { mk2: 4, mk4: 1 } }), 1);
 });
 
-test("every farm material names its mob, except the one the wiki does not list", () => {
+test("every farm material names its mob", () => {
   const unknown = Object.keys(L.MATERIALS).filter(id => !L.sourceOf(id));
 
-  assert.deepStrictEqual(unknown, ["smugglers_ingot"]);
+  assert.deepStrictEqual(unknown, []);
+  assert.strictEqual(L.sourceOf("silver_cup"), "Kobold Cutter");
   assert.strictEqual(L.sourceOf("hare_foot"), "Snow Hare");
   assert.strictEqual(L.sourceOf("mold"), "Boss Renegade Saint Nick (phải last hit)");
   assert.strictEqual(L.sourceOf("mk1"), "");
+});
+
+test("Smugglers Ingot is a bundle crafted from the in-game recipe", () => {
+  const before = { goal: "mk2", have: { holly: 30, bone_whistle: 2, tarred_rope: 2, knuckle_wraps: 2, brass_spyglass: 1, silver_cup: 1, box_plate: 1 } };
+
+  assert.ok(L.PARTS.includes("smugglers_ingot"));
+  assert.strictEqual(L.RECIPES.smugglers_ingot.smith, 10);
+  assert.strictEqual(L.craft(before, "smugglers_ingot").have.smugglers_ingot, 1);
+  assert.strictEqual(L.parseState(JSON.stringify({ goal: "mk2", have: { smugglers_ingot: 3 } })).have.smugglers_ingot, 3);
 });

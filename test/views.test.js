@@ -105,7 +105,7 @@ test("the bundle craft button is enabled only with a full set and says how many"
 test("rows that are enough for all 6 Mk V are marked, and no screen says Che", () => {
   const state = L.setHave(L.fresh(), "smugglers_ingot", 6);
   const html = V.list.input(state, { sel: "", opened: [] });
-  assert.match(html, /class="row full"><button type="button" class="open" data-open="smugglers_ingot"/);
+  assert.match(html, /class="row full"><button type="button" class="open fold" data-fold="smugglers_ingot"/);
   assert.match(html, /6 cây Rimebrand Mk V/);
   const all = html + V.detailView(state, "mk5") + V.navButtons("input");
   assert.doesNotMatch(all, /[Cc]hế/);
@@ -122,7 +122,6 @@ test("materials show where they drop, on every screen that lists them", () => {
 
   assert.match(rowOf(about, "mold"), /Boss Renegade Saint Nick \(phải last hit\)<\/small>/);
   assert.match(about, /Coffin Lock<\/b><small class="src">Boss Casket Mimic<\/small>/);
-  assert.match(rowOf(about, "smugglers_ingot"), /Wiki chưa ghi nguồn rơi/);
   assert.match(rowOf(V.detailView(L.fresh(), "mk1"), "mold"), /Boss Renegade Saint Nick/);
   assert.match(V.detailView(L.fresh(), "rime_bone"), /class="lead">Rơi từ: Rime Skeleton</);
 });
