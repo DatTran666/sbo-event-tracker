@@ -1,6 +1,6 @@
 # SBO Event Tracker
 
-Theo dõi nguyên liệu chế Rimebrand Mk I → Mk V trong SBO:R, event Christmas 2026. Web tĩnh; số liệu lưu trong trình duyệt, hoặc dùng chung qua Firebase nếu điền `config.js`.
+Theo dõi nguyên liệu chế Rimebrand Mk I → Mk V trong SBO:R, event Christmas 2026. Tab Farm gợi ý nên đánh con nào, đếm nhanh đồ rơi và chia số còn thiếu theo ngày đến hết 12/01/2027. Web tĩnh; số liệu lưu trong trình duyệt, hoặc dùng chung qua Firebase nếu điền `config.js`.
 
 | File | Vai trò |
 |---|---|

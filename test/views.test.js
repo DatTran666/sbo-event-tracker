@@ -19,10 +19,10 @@ test("a recipe shows a completed material as 1/1 with a green bar", () => {
   assert.match(row, /class="bar done"/);
 });
 
-test("the sidebar has only About and Setting", () => {
+test("the sidebar has About, Farm and Setting", () => {
   const nav = V.navButtons("input");
 
-  assert.deepStrictEqual([...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]), ["About", "Setting"]);
+  assert.deepStrictEqual([...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]), ["About", "Farm", "Setting"]);
 });
 
 test("About shows the progress ring and the goal picker", () => {
@@ -124,4 +124,32 @@ test("materials show where they drop, on every screen that lists them", () => {
   assert.match(about, /Coffin Lock<\/b><small class="src">Boss Casket Mimic<\/small>/);
   assert.match(rowOf(V.detailView(L.fresh(), "mk1"), "mold"), /Boss Renegade Saint Nick/);
   assert.match(V.detailView(L.fresh(), "rime_bone"), /class="lead">Rơi từ: Rime Skeleton</);
+});
+
+const NOW = Date.parse("2026-12-28T17:00:00Z");
+
+test("Farm shows the daily target and ranks mobs", () => {
+  const html = V.list.farm(L.fresh(), ui({ mob: "", now: NOW }));
+
+  assert.match(html, /Còn 16 ngày/);
+  assert.match(html, /data-mob="Rime Skeleton"/);
+  assert.doesNotMatch(html, /data-add=/);
+});
+
+test("Farm has count buttons for the chosen mob and Holly", () => {
+  const html = V.list.farm(L.fresh(), ui({ mob: "Boss Renegade Saint Nick", now: NOW }));
+
+  for (const id of ["coat_button", "axe_bell", "mold", "holly"]) assert.match(html, new RegExp(`data-add="1" data-id="${id}"`));
+  assert.match(html, /phải last hit/);
+  assert.doesNotMatch(html, /data-add="1" data-id="rime_bone"/);
+});
+
+test("a finished mob stays countable while it is selected", () => {
+  const state = L.setHave(L.setHave(L.fresh(), "rime_bone", 999), "rime_skull", 999);
+
+  assert.match(V.list.farm(state, ui({ mob: "Rime Skeleton", now: NOW })), /data-add="1" data-id="rime_bone"/);
+});
+
+test("Farm says so when the event is over", () => {
+  assert.match(V.list.farm(L.fresh(), ui({ mob: "", now: Date.parse("2027-02-01T00:00:00Z") })), /Event đã hết hạn/);
 });

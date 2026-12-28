@@ -14,7 +14,7 @@
   };
 
   let state = L.parseState(read(KEY)) || L.fresh();
-  let tab = "input", sel = state.goal, pushed = false, trail = [], opened = [];
+  let tab = "input", mob = "", sel = state.goal, pushed = false, trail = [], opened = [];
   let theme = read(THEME_KEY) || "auto";
   let toastTimer;
 
@@ -37,6 +37,9 @@
       return;
     }
     seeded = true;
+    /* Hai người cùng trừ hay craft có thể đẩy số xuống dưới 0. Không tự ghi đè, chỉ báo để người dùng gõ lại. */
+    const negative = Object.keys(have).filter(k => have[k] < 0);
+    if (negative.length && sync.signedIn()) toast(`Bảng chung bị âm: ${negative.map(L.nameOf).filter(Boolean).join(", ")}. Gõ lại số đúng`);
     const next = L.parseState(JSON.stringify({ goal: state.goal, have }));
     if (!Object.keys(window.Sync.diff(state.have, next.have)).length) return;
     if (!read(BACKUP_KEY)) write(BACKUP_KEY, JSON.stringify(state));
@@ -46,8 +49,8 @@
   }
 
   /* Trả về false nếu thay đổi này không được phép (đang chỉ xem). */
-  function publish(next) {
-    const changes = shared ? window.Sync.diff(state.have, next.have) : {};
+  function publish(next, exact) {
+    const changes = shared ? window.Sync.changes(state.have, next.have, exact) : {};
     if (!Object.keys(changes).length) return true;
     if (!sync.signedIn()) { toast("Bạn đang chỉ xem. Vào Setting nhập mật khẩu để sửa"); return false; }
     if (seeded === undefined) { toast("Đang tải bảng chung, thử lại sau giây lát"); sync.refresh(); return false; }
@@ -94,7 +97,7 @@
     applyTheme();
     $("nav").innerHTML = V.navButtons(tab);
     $("tabs").innerHTML = V.navButtons(tab);
-    $("list").innerHTML = V.list[tab](state, { sel, theme, opened, board: shared ? { editing: sync.signedIn() } : null });
+    $("list").innerHTML = V.list[tab](state, { sel, theme, opened, mob, now: Date.now(), board: shared ? { editing: sync.signedIn() } : null });
     if (typed && $("pw")) $("pw").value = typed;
     $("detail").innerHTML = `<div>${V.detailView(state, sel, trail[trail.length - 1])}</div>`;
     $("app").classList.toggle("push", pushed);
@@ -102,9 +105,9 @@
     if (key) document.querySelector(key)?.focus({ preventScroll: true });
   }
 
-  function commit(next, message) {
+  function commit(next, message, exact) {
     if (next === state) return;
-    if (!publish(next)) return render();
+    if (!publish(next, exact)) return render();
     if (next.goal !== state.goal) { sel = next.goal; trail = []; }
     state = next;
     write(KEY, JSON.stringify(state));
@@ -112,11 +115,11 @@
     toast(message);
   }
 
-  function setCount(id, n) {
+  function setCount(id, n, exact) {
     const next = L.setHave(state, id, n);
     const value = L.count(next, id);
     if (value === L.count(state, id)) return render();
-    commit(next, `${L.nameOf(id)}: ${value}`);
+    commit(next, `${L.nameOf(id)}: ${value}`, exact);
   }
 
   /* deeper = bấm từ trong trang chi tiết, nên nhớ món hiện tại để quay lại. */
@@ -144,7 +147,7 @@
 
   function replaceState(next, message) {
     if (!next) return toast("Dữ liệu không hợp lệ");
-    commit(next, message);
+    commit(next, message, true);
   }
 
   const ACTIONS = {
@@ -153,7 +156,7 @@
     link: () => copy(`${location.origin}${location.pathname}#data=${L.encode(state)}`, "Đã chép link"),
     export: () => copy(JSON.stringify(state), "Đã chép dữ liệu"),
     import: () => { const text = window.prompt("Dán dữ liệu đã chép:"); if (text && window.confirm("Thay số liệu trên máy này? Không lấy lại được số cũ.")) replaceState(L.parseState(text), "Đã nhập dữ liệu"); },
-    reset: () => { if (window.confirm("Xoá toàn bộ số liệu đã nhập? Không lấy lại được.")) commit(L.fresh(), "Đã xoá số liệu"); },
+    reset: () => { if (window.confirm("Xoá toàn bộ số liệu đã nhập? Không lấy lại được.")) commit(L.fresh(), "Đã xoá số liệu", true); },
   };
 
   /* ---------- tìm nhanh ---------- */
@@ -180,11 +183,12 @@
     ["resetMk", d => {
       const short = L.RECIPES[d.resetMk].short;
       const warning = `Đưa toàn bộ nguyên liệu và món đã craft của ${short} về 0? Nguyên liệu dùng chung (như Frosted Holly) cũng mất ở các Mk khác. Không lấy lại được.`;
-      if (window.confirm(warning)) commit(L.resetProgress(state, d.resetMk), `Đã reset tiến độ ${short}`);
+      if (window.confirm(warning)) commit(L.resetProgress(state, d.resetMk), `Đã reset tiến độ ${short}`, true);
     }],
     ["fold", d => { opened = opened.includes(d.fold) ? opened.filter(id => id !== d.fold) : [...opened, d.fold]; render(); }],
     ["craft", d => commit(L.craft(state, d.craft), `Đã craft ${L.nameOf(d.craft)}`)],
     ["goal", d => { sel = d.goal; trail = []; commit(L.setGoal(state, d.goal), `Mục tiêu: ${L.nameOf(d.goal)}`); }],
+    ["mob", d => { mob = d.mob; render(); $("list").scrollTop = 0; }],
     ["open", (d, el) => open(d.open, $("detail").contains(el))],
     ["hit", d => { showSearch(false); open(d.hit); }],
     ["tab", d => { tab = d.tab; pushed = false; $("list").scrollTop = 0; render(); }],
@@ -206,7 +210,7 @@
     const id = e.target.dataset.count;
     const value = e.target.value;
     /* Đợi con trỏ sang ô mới rồi mới vẽ lại, nếu không Tab hay bấm ô khác sẽ mất chỗ. */
-    if (id) setTimeout(() => setCount(id, value), 0);
+    if (id) setTimeout(() => setCount(id, value, true), 0);
   });
   document.addEventListener("focusin", e => { if (e.target.dataset.count) e.target.select(); });
   $("q").addEventListener("input", hits);
@@ -224,7 +228,7 @@
       return next ? next.focus() : e.target.blur();
     }
     if (typing) return;
-    if (!command && /^[12]$/.test(e.key)) { tab = V.TABS[e.key - 1][0]; pushed = false; render(); }
+    if (!command && /^[123]$/.test(e.key)) { tab = V.TABS[e.key - 1][0]; pushed = false; render(); }
   });
 
   /* Mở link chuyển máy: hỏi trước khi ghi đè số liệu đang có. */
