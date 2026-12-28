@@ -6,11 +6,10 @@
   const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const ICONS = {
     input: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
-    farm: "M5 19L17 7M14 4h6v6M5 14l5 5M4 20l2-2",
     settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
     search: "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L21 21",
   };
-  const TABS = [["input", "About"], ["farm", "Farm"], ["settings", "Setting"]];
+  const TABS = [["input", "About"], ["settings", "Setting"]];
 
   const int = n => n.toLocaleString("vi-VN");
   const bar = ratio => `<span class="bar ${ratio >= 1 ? "done" : ""}"><i style="width:${Math.min(1, ratio) * 100}%"></i></span>`;
@@ -76,39 +75,6 @@
       ${group("Kiếm đã craft", rows(L.CHAIN))}`;
   };
 
-  const plusButton = (id, n, label, sub) => `<button type="button" class="hit" data-add="${n}" data-id="${id}"><b>${label}</b><small>${sub}</small></button>`;
-
-  /* Nút bấm khi đang đánh một con: món nó rơi và Holly. Con đã đủ đồ vẫn bấm được. */
-  function counter(state, mob) {
-    if (!L.MOB_DROPS[mob]) return `<p class="lead">Chọn con đang đánh ở danh sách bên dưới.</p>`;
-    const open = Object.fromEntries(L.rows(state).map(r => [r.id, r]));
-    const drop = ({ id, lastHit }) => {
-      const r = open[id];
-      const status = r ? (r.left ? `còn thiếu ${int(r.left)}` : "đã đủ") : "mục tiêu này không cần";
-      return `<div class="drop">${plusButton(id, 1, `+1 ${L.nameOf(id)}`, `Có ${int(L.count(state, id))} · ${status}${lastHit ? " · phải last hit" : ""}`)}
-        <button type="button" class="undo" data-add="-1" data-id="${id}" aria-label="Bớt 1 ${L.nameOf(id)}">−1</button></div>`;
-    };
-    return `<h2 class="gh">Đang đánh: ${mob}</h2>${L.MOB_DROPS[mob].map(drop).join("")}
-      <p class="gf">${L.nameOf("holly")}: ${int(L.count(state, "holly"))}</p>
-      <div class="holly">${[-1, 1, 2, 4, 10].map(n => `<button type="button" data-add="${n}" data-id="holly">${n > 0 ? "+" : "−"}${Math.abs(n)}</button>`).join("")}</div>`;
-  }
-
-  function farmView(state, ui) {
-    const days = L.daysLeft(ui.now);
-    const holly = L.rows(state).find(r => r.id === "holly").left;
-    const plan = L.farmPlan(state);
-    const items = plan.reduce((sum, m) => sum + m.left, 0);
-    const perDay = n => int(Math.ceil(n / days));
-    const pace = days
-      ? `<h2>Còn ${days} ngày</h2><p>Mỗi ngày cần ${perDay(items)} món và ${perDay(holly)} Holly. Còn thiếu ${int(items)} món, ${int(holly)} Holly (đến hết 12/01/2027, giờ EST).</p>`
-      : `<h2>Event đã hết hạn</h2><p>Còn thiếu ${int(items)} món, ${int(holly)} Holly.</p>`;
-    const planRow = (m, i) => `<div class="row${ui.mob === m.mob ? " on" : ""}"><button type="button" class="open" data-mob="${m.mob}" aria-pressed="${ui.mob === m.mob}">
-      <b>${i + 1}. ${m.mob}</b><small>${m.items.map(x => `${L.nameOf(x.id)} ${int(x.left)}${x.lastHit ? " (last hit)" : ""}`).join(" · ")}</small></button>
-      <span class="val">${int(m.left)} món${days ? `<br>${perDay(m.left)}/ngày` : ""}</span></div>`;
-    return `<h1>Farm</h1><div class="pace">${pace}</div>${counter(state, ui.mob)}
-      ${plan.length ? group("Nên đánh con nào", plan.map(planRow).join(""), `Xếp theo số món còn thiếu cho ${goalName(state.goal)}. Holly rơi từ mọi quái.`) : group("Nên đánh con nào", '<div class="row">Đã đủ đồ rơi, không cần đánh con nào.</div>')}`;
-  }
-
   const actionRow = (act, label, cls) => `<div class="row"><button type="button" class="open ${cls || ""}" data-act="${act}">${label}</button></div>`;
   function boardGroup(ui) {
     if (!ui.board) return "";
@@ -153,5 +119,5 @@
       ${uses.length ? group("Dùng để craft", uses.map(r => `<div class="row"><button type="button" class="open" data-open="${r}"><b>${L.nameOf(r)}</b></button><span class="val">×${L.RECIPES[r].req[id]}</span></div>`).join("")) : ""}`;
   }
 
-  root.Views = { TABS, ICONS, icon, navButtons, detailView, list: { input: inputView, farm: farmView, settings: settingsView } };
+  root.Views = { TABS, ICONS, icon, navButtons, detailView, list: { input: inputView, settings: settingsView } };
 })(this);

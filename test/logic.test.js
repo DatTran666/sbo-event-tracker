@@ -131,32 +131,3 @@ test("Smugglers Ingot is a bundle crafted from the in-game recipe", () => {
   assert.strictEqual(L.craft(before, "smugglers_ingot").have.smugglers_ingot, 1);
   assert.strictEqual(L.parseState(JSON.stringify({ goal: "mk2", have: { smugglers_ingot: 3 } })).have.smugglers_ingot, 3);
 });
-
-test("the farm plan lists mobs by how many items they still owe, without Holly", () => {
-  const plan = L.farmPlan(L.fresh());
-  const totals = plan.map(m => m.left);
-
-  assert.deepStrictEqual(totals, [...totals].sort((a, b) => b - a));
-  assert.strictEqual(plan.reduce((sum, m) => sum + m.left, 0), L.rows(L.fresh()).filter(r => r.id !== "holly").reduce((sum, r) => sum + r.left, 0));
-  assert.ok(plan.every(m => m.items.every(i => i.id !== "holly")));
-});
-
-test("Saint Nick is one mob and only its mold needs the last hit", () => {
-  const nick = L.farmPlan(L.fresh()).filter(m => m.mob.includes("Saint Nick"));
-
-  assert.strictEqual(nick.length, 1);
-  assert.strictEqual(nick[0].mob, "Boss Renegade Saint Nick");
-  assert.deepStrictEqual(nick[0].items.filter(i => i.lastHit).map(i => i.id), ["mold"]);
-});
-
-test("a mob with nothing left drops out of the farm plan", () => {
-  const state = L.setHave(L.setHave(L.fresh(), "rime_bone", 999), "rime_skull", 999);
-
-  assert.ok(!L.farmPlan(state).some(m => m.mob === "Rime Skeleton"));
-});
-
-test("days left counts today and stops at zero after the event", () => {
-  assert.strictEqual(L.daysLeft(Date.parse("2026-12-28T17:00:00Z")), 16);
-  assert.strictEqual(L.daysLeft(Date.parse("2027-01-13T04:00:00Z")), 1);
-  assert.strictEqual(L.daysLeft(Date.parse("2027-01-13T05:00:00Z")), 0);
-});

@@ -168,27 +168,7 @@
     try { return parseState(atob(String(code).replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return null; }
   }
 
-  /* Hết ngày 12/01/2027 theo giờ EST (UTC-5). */
-  const EVENT_END = Date.parse("2027-01-13T05:00:00Z");
-  const daysLeft = now => Math.max(0, Math.ceil((EVENT_END - now) / 86400000));
-
-  /* Mỗi quái còn nợ bao nhiêu món, nhiều nhất đứng trên. Holly rơi từ mọi quái nên không tính. */
-  const LAST_HIT = " (phải last hit)";
-  const MOB_DROPS = Object.entries(DROPS).reduce((mobs, [name, ids]) => {
-    const mob = name.replace(LAST_HIT, "");
-    const drops = ids.filter(id => id !== "holly").map(id => ({ id, lastHit: mob !== name }));
-    return drops.length ? { ...mobs, [mob]: [...(mobs[mob] || []), ...drops] } : mobs;
-  }, {});
-
-  function farmPlan(state) {
-    const open = Object.fromEntries(rows(state).map(r => [r.id, r]));
-    return Object.entries(MOB_DROPS).map(([mob, drops]) => {
-      const items = drops.filter(d => open[d.id] && open[d.id].left > 0).map(d => ({ ...d, left: open[d.id].left }));
-      return { mob, items, left: items.reduce((sum, i) => sum + i.left, 0) };
-    }).filter(m => m.left > 0).sort((a, b) => b.left - a.left);
-  }
-
-  const api = { MOB_DROPS, daysLeft, farmPlan, MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, FINAL, GOAL_COUNT, ownedToward, sourceOf, fullItems, nameOf, fresh, count, setHave, setGoal,
+  const api = { MAX_COUNT, MATERIALS, RECIPES, CHAIN, PARTS, FINAL, GOAL_COUNT, ownedToward, sourceOf, fullItems, nameOf, fresh, count, setHave, setGoal,
     rawNeed, rows, progress, canCraft, craft, resetProgress, craftable, craftAll, usedBy, parseState, encode, decode };
   if (typeof module !== "undefined") module.exports = api;
   else root.Logic = api;

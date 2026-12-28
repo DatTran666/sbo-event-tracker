@@ -14,7 +14,7 @@
   };
 
   let state = L.parseState(read(KEY)) || L.fresh();
-  let tab = "input", mob = "", sel = state.goal, pushed = false, trail = [], opened = [];
+  let tab = "input", sel = state.goal, pushed = false, trail = [], opened = [];
   let theme = read(THEME_KEY) || "auto";
   let toastTimer;
 
@@ -97,7 +97,7 @@
     applyTheme();
     $("nav").innerHTML = V.navButtons(tab);
     $("tabs").innerHTML = V.navButtons(tab);
-    $("list").innerHTML = V.list[tab](state, { sel, theme, opened, mob, now: Date.now(), board: shared ? { editing: sync.signedIn() } : null });
+    $("list").innerHTML = V.list[tab](state, { sel, theme, opened, board: shared ? { editing: sync.signedIn() } : null });
     if (typed && $("pw")) $("pw").value = typed;
     $("detail").innerHTML = `<div>${V.detailView(state, sel, trail[trail.length - 1])}</div>`;
     $("app").classList.toggle("push", pushed);
@@ -188,7 +188,6 @@
     ["fold", d => { opened = opened.includes(d.fold) ? opened.filter(id => id !== d.fold) : [...opened, d.fold]; render(); }],
     ["craft", d => commit(L.craft(state, d.craft), `Đã craft ${L.nameOf(d.craft)}`)],
     ["goal", d => { sel = d.goal; trail = []; commit(L.setGoal(state, d.goal), `Mục tiêu: ${L.nameOf(d.goal)}`); }],
-    ["mob", d => { mob = d.mob; render(); $("list").scrollTop = 0; }],
     ["open", (d, el) => open(d.open, $("detail").contains(el))],
     ["hit", d => { showSearch(false); open(d.hit); }],
     ["tab", d => { tab = d.tab; pushed = false; $("list").scrollTop = 0; render(); }],
@@ -228,7 +227,7 @@
       return next ? next.focus() : e.target.blur();
     }
     if (typing) return;
-    if (!command && /^[123]$/.test(e.key)) { tab = V.TABS[e.key - 1][0]; pushed = false; render(); }
+    if (!command && /^[12]$/.test(e.key)) { tab = V.TABS[e.key - 1][0]; pushed = false; render(); }
   });
 
   /* Mở link chuyển máy: hỏi trước khi ghi đè số liệu đang có. */
